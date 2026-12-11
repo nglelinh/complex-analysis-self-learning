@@ -2,18 +2,26 @@
 
 ## Project
 
+**Complex Analysis Self-Learning / Giải tích phức tự học** (`nglelinh/complex-analysis-self-learning`): rigorous
+undergraduate complex analysis (Ahlfors, Stein–Shakarchi), 15 chapters `00`–`14` in five parts.
 Jekyll 4.3 bilingual (Vietnamese/English) course site built from `course-self-learning-template`.
 Textbook-style layout ported from the Discrete Mathematics course: chapter/lesson headers, automatic section
 numbering, definition/theorem/lemma/proof blocks, collapsible chapter menu ordered by `order`, "Minh hoạ"
-interactives in iframes, vertical Manim reels. Deployed to GitHub Pages by GitHub Actions.
+interactives in iframes, vertical Manim reels. Deployed to Cloudflare Pages
+(https://complex-analysis-self-learning.pages.dev, with Mezon login) by `.github/workflows/cloudflare-pages.yml`
+on every push to `main`. GitHub Pages is not used.
 
-The course plan, if any, is in `PLAN.md`. Read it before writing lessons.
+The course plan is in `PLAN.md` (syllabus, lesson list, reels, reusable interactives, build phases). Read it before
+writing lessons. Course-specific rules: `.cursor/rules/complex-analysis-lessons.mdc`; history lessons:
+`.cursor/rules/history-lessons-rule.mdc`.
 
 ## Commands
 
 ```bash
 bundle install
-bundle exec jekyll build -d /tmp/<repo>-site     # build check
+bundle exec jekyll build -d /tmp/complex-analysis-self-learning-site   # build check
+python3 tools/check_latex.py --root . --quiet                          # LaTeX check (sources)
+python3 tools/check_latex.py --site /tmp/complex-analysis-self-learning-site --no-src --quiet   # built pages
 bundle exec jekyll serve --port 4002             # preview; never use ports 4000/4001
 ```
 
@@ -58,7 +66,10 @@ excerpt: "One sentence for the chapter TOC."
 - Chapter pages: `contents/{lang}/chapterCC/index.html` with `layout: page`, `lang`, `title`, `chapter: "CC"`, optional `summary`.
 - Structure of a lesson: objectives, short motivation, key ideas, definitions/theorems/proofs, worked examples with
   checked numbers, Minh hoạ, short video (if any), exercises with answers in `<details>`, summary.
-- See `contents/vi/chapter00/_posts/` for a lesson that uses every block.
+- For a lesson that uses every block, see the sample lesson in `course-self-learning-template`
+  (`contents/vi/chapter00/_posts/2021-01-01-00_01_Bai_Mau.md`); it was removed from this repo.
+- Every chapter ends with three lessons after the core lessons: Interactive Illustrations Gallery (Thư viện Minh hoạ),
+  History (Lịch sử), Modern Applications (Ứng dụng hiện đại).
 
 ## Conventions
 
@@ -101,4 +112,4 @@ excerpt: "One sentence for the chapter TOC."
 | `multilang_post_url.rb` | `{% multilang_post_url contents/chapterXX/post-name %}` |
 | `redirect_generator.rb` | redirects legacy `/contents/chapterXX/...` URLs to `/contents/en/...` |
 
-Custom plugins need the Actions-based deploy (`.github/workflows/jekyll.yml`), not the built-in Pages build.
+Custom plugins need the Actions-based build (`.github/workflows/cloudflare-pages.yml`), not a built-in Pages build.

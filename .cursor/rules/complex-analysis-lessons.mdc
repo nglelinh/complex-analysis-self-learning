@@ -1,0 +1,59 @@
+---
+description: Quy ước riêng khi viết bài cho khoá Giải tích phức tự học (complex-analysis-self-learning)
+alwaysApply: true
+---
+
+Đọc `PLAN.md` (mục 3 và kế hoạch của chương đang viết) trước khi viết bài. Quy ước chung của template vẫn áp dụng (`lecture-notes-rule.mdc`, `vietnamese-style-rule.mdc`, `AGENTS.md`).
+
+## Trình độ
+
+- Toán đại học chặt chẽ, theo mạch Ahlfors và Stein–Shakarchi; Conway, Rudin cho chi tiết; Needham cho trực giác hình học.
+- Mọi định lý dùng về sau đều có chứng minh đầy đủ. Ngoại lệ phải ghi rõ ("chứng minh ở Chương CC" hoặc "không chứng minh trong khoá này", ví dụ định lý đường cong Jordan, định lý Carathéodory, định lý Picard lớn).
+- Trước chứng minh dài, viết một đoạn "Ý tưởng chứng minh" 2–4 câu.
+- Mỗi định lý quan trọng kèm ít nhất một phản ví dụ cho thấy giả thiết là cần (ví dụ $\bar z$ thoả mọi thứ trừ Cauchy–Riemann; $1/z$ trên $\mathbb{C}\setminus\{0\}$ cho định lý Cauchy; $e^{1/z}$ cho kỳ dị cốt yếu).
+
+## Ký hiệu thống nhất
+
+- Tập số: $\mathbb{C}$, $\mathbb{R}$, $\hat{\mathbb{C}}=\mathbb{C}\cup\{\infty\}$ (mặt cầu Riemann), $\mathbb{D}=\{z:\lvert z\rvert<1\}$, $\mathbb{H}=\{z:\operatorname{Im} z>0\}$, $D(a,r)$ đĩa mở, $\overline{D}(a,r)$ đĩa đóng, $C(a,r)$ đường tròn định hướng dương.
+- Phần thực, ảo, argument, logarit: $\operatorname{Re} z$, $\operatorname{Im} z$, $\arg z$ (đa trị), $\operatorname{Arg} z\in(-\pi,\pi]$ (nhánh chính), $\log z$ (đa trị), $\operatorname{Log} z=\ln\lvert z\rvert+i\operatorname{Arg} z$ (nhánh chính). Không viết `Re`, `Arg`, `Log`, `Res` dạng chữ nghiêng.
+- Thặng dư $\operatorname{Res}(f,z_0)$, chỉ số $n(\gamma,a)$, cấp không điểm $\operatorname{ord}_{z_0} f$, tự đẳng cấu $\operatorname{Aut}(\Omega)$.
+- Liên hợp $\bar z$, mô-đun $\lvert z\rvert$ (luôn `\lvert ... \rvert`, không dùng `|` trần), tích phân đường khép kín $\oint_\gamma$, $\partial/\partial z$ và $\partial/\partial\bar z$.
+- "Miền" (domain) là tập mở liên thông; "hàm chỉnh hình" (holomorphic) là thuật ngữ chính, "giải tích" (analytic) chỉ dùng khi nói về khai triển chuỗi luỹ thừa.
+
+## Nhánh và lát cắt
+
+- Mỗi lần dùng $\log$, $z^\alpha$, $\sqrt{\cdot}$ phải nói rõ nhánh nào và lát cắt ở đâu, ngay tại chỗ dùng.
+- Với đường lỗ khóa và tích phân có nhánh, vẽ (hoặc mô tả) rõ hai bờ lát cắt và giá trị của hàm trên mỗi bờ.
+- Ghi chú đồng nhất thức sai khi đổi nhánh (ví dụ $\operatorname{Log}(zw)\ne\operatorname{Log} z+\operatorname{Log} w$ nói chung).
+
+## Khối đóng khung
+
+- `textbook-definition`, `textbook-theorem` (cả bổ đề, mệnh đề, hệ quả), `textbook-lemma`, `textbook-proof` (tự thêm ∎), `textbook-example`, `textbook-statement` (giả thuyết Riemann, nguyên lý, quy tắc tính thặng dư cần nhớ).
+- Dòng đầu mỗi khối là nhãn in đậm có tên định lý: `**Định lý 3 (Cauchy–Goursat).**`. Bản tiếng Anh: `**Theorem 3 (Cauchy–Goursat).**`.
+
+## LaTeX
+
+- Trong khối HTML (`<p>`, `<div>` không có `markdown="1"`) dùng `$...$`; trong đoạn markdown và bảng dùng `$$...$$`.
+- Không để hai dòng liền nhau bắt đầu bằng `$$|`: kramdown hiểu thành bảng. Luôn dùng `\lvert`, `\rvert`, `\mid`.
+- Chạy `python3 tools/check_latex.py --root . --quiet` và kiểm bản build trước khi push (skill `course-latex-check`).
+
+## Kiểm tra số liệu
+
+- Mọi giá trị tích phân, thặng dư, khai triển Laurent, số nghiệm (Rouché) đều kiểm bằng SymPy (`residue`, `series`, `integrate`) hoặc mpmath (`quad` với đường đi phức) trước khi đăng; giữ đoạn mã kiểm tra ngắn trong `<details>` khi hữu ích cho người học.
+- Ảnh của ánh xạ bảo giác trong Minh hoạ, reel phải tính bằng NumPy, không vẽ tay.
+
+## Ba bài cuối chương
+
+- `CC_(n+1)` Thư viện Minh hoạ / Interactive Illustrations Gallery; `CC_(n+2)` Lịch sử / History (theo `history-lessons-rule.mdc`); `CC_(n+3)` Ứng dụng hiện đại / Modern Applications. `n` là số bài lõi của chương.
+- Bài Ứng dụng hiện đại cần ít nhất một ví dụ số cụ thể kiểm chứng được, không chỉ liệt kê lĩnh vực.
+
+## Minh hoạ và reel
+
+- Minh hoạ dùng lại từ `~/teaching/interactive_math/complex-analysis/` và `fourier-analysis/` (bảng ở `PLAN.md` mục 6): chép vào `interactives/chapterCC/`, Việt hoá, kiểm tra công thức.
+- Kỹ thuật hình dung ưu tiên: tô màu miền (domain coloring), ảnh của lưới, mặt cầu Riemann, đồ thị $\lvert f\rvert$ 3D.
+- Reel theo skill `course-manim-voice`: từ 3 phút trở lên, hình động là chính, glow-pen, cảnh 3D theo phong cách núi gradient, chỉ `Text`; đẩy bản im lặng trước kèm `vo_scripts_<tên>.py`.
+
+## Không bao giờ
+
+- Không đưa thông tin cá nhân (tên tác giả, email, liên hệ) hay dữ liệu sinh viên vào kho.
+- Không dịch "holomorphic" thành "giải tích" trong định nghĩa; không dùng "Explainer" cho Minh hoạ.

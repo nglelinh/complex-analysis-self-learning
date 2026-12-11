@@ -1,12 +1,19 @@
-# Optional: group chapters into parts in the sidebar.
-# Leave `parts` empty (or delete this file) for a flat chapter list.
-# Lessons are NOT listed here: the sidebar reads posts and sorts them by `order`.
-#
-# parts:
-#   - title_vi: "Phần I: Nền tảng"
-#     title_en: "Part I: Foundations"
-#     chapters: [0, 1, 2]
-#   - title_vi: "Phần II: ..."
-#     title_en: "Part II: ..."
-#     chapters: [3, 4]
-parts: []
+# Nhóm chương thành các phần trên thanh bên (sidebar).
+# Bài học không liệt kê ở đây: thanh bên đọc các bài và sắp theo `order`.
+# Chương chưa có trang index.html thì không hiện.
+parts:
+  - title_vi: "Phần I — Nền tảng"
+    title_en: "Part I — Foundations"
+    chapters: [0, 1, 2, 3]
+  - title_vi: "Phần II — Lý thuyết Cauchy"
+    title_en: "Part II — Cauchy Theory"
+    chapters: [4, 5, 6, 7, 8]
+  - title_vi: "Phần III — Hình học và hàm điều hoà"
+    title_en: "Part III — Geometry and Harmonic Functions"
+    chapters: [9, 10, 11]
+  - title_vi: "Phần IV — Nâng cao"
+    title_en: "Part IV — Advanced Topics"
+    chapters: [12, 13]
+  - title_vi: "Phần V — Ứng dụng"
+    title_en: "Part V — Applications"
+    chapters: [14]
