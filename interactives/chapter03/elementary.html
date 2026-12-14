@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minh hoạ: hàm sơ cấp và nhánh</title>
+<style>
+  :root { --bg:#0d1b2a; --panel:#13283f; --line:#2c4a6b; --text:#e8f0f8; --muted:#9fb6cc; --a:#4fc3f7; --b:#ffb74d; --c:#81c784; --d:#f06292; --gold:#ffd54f; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:"Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size:14px; }
+  #app { max-width:1000px; margin:0 auto; padding:10px 12px 14px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .tab { flex:1 1 110px; padding:8px 8px; border:1px solid var(--line); background:var(--panel); color:var(--muted); border-radius:8px; cursor:pointer; font-size:13.5px; }
+  .tab.active { background:#1d4466; color:#fff; border-color:var(--a); }
+  .layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(250px,1fr); gap:12px; }
+  @media (max-width:720px) { .layout { grid-template-columns:1fr; } }
+  canvas#cv { width:100%; height:auto; aspect-ratio:1/1; max-height:540px; background:#0a1522; border:1px solid var(--line); border-radius:10px; touch-action:none; display:block; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .panel h3 { margin:0 0 8px; font-size:15px; color:var(--a); }
+  .row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  .row label { color:var(--muted); min-width:90px; }
+  select { padding:4px 6px; border:1px solid var(--line); background:#0a1522; color:var(--text); border-radius:6px; max-width:100%; }
+  input[type=range] { flex:1 1 120px; accent-color:var(--a); }
+  button.act { padding:5px 10px; border:1px solid var(--line); background:#1d4466; color:#fff; border-radius:6px; cursor:pointer; }
+  .val { min-width:46px; text-align:right; font-variant-numeric:tabular-nums; }
+  .readout { font-family:"Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size:15px; line-height:1.7; }
+  .readout b { color:var(--gold); font-weight:600; }
+  .hint { color:var(--muted); font-size:12.5px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="tabs" id="tabs"></div>
+  <div class="layout">
+    <canvas id="cv" width="640" height="640"></canvas>
+    <div>
+      <div class="panel" id="controls"></div>
+      <div class="panel" style="margin-top:10px"><div class="readout" id="readout"></div><div class="hint" id="hint"></div></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var LANG = params.get("lang") === "en" ? "en" : "vi";
+  document.documentElement.lang = LANG;
+  var TXT = {
+    vi: {
+      title: "Minh hoạ: hàm sơ cấp và nhánh",
+      tabs: { grid: "Ảnh của lưới", cut: "Nhánh và lát cắt", surface: "Mặt Riemann của log", sheets: "Các tầng của zᵃ" },
+      fn: "Hàm f", gfns: { exp: "eᶻ", sin: "sin z", cosh: "cosh z" },
+      cfns: { log: "log z, lát cắt theo tia α", sqrt: "√z, lát cắt theo tia α", cbrt: "∛z, lát cắt theo tia α", sq21: "√(z−1)·√(z+1), lát cắt [−1, 1]", sq21b: "√(1 − z²), lát cắt (−∞, −1] ∪ [1, ∞)", sqz: "−i√z·√(z−1) = √(z(1−z)), lát cắt [0, 1]", asin: "Arcsin z", atan: "Arctan z" },
+      half: "Nửa bề rộng a", height: "Chiều cao h", y0: "Đáy y₀", alpha: "Góc lát cắt α (độ)", turn: "Góc đã đi (độ)", spin: "Xoay mặt (độ)", expo: "Số mũ a",
+      play: "Chạy / dừng",
+      aopts: { h: "1/2", t: "1/3", tt: "2/3", tq: "3/4", tf: "2/5", irr: "√2 − 1 (vô tỷ)" },
+      domain: "Mặt phẳng z", image: "Ảnh qua f", wplane: "Mặt phẳng ảnh",
+      rect: "Hình chữ nhật", pre: "Số điểm trong hình chữ nhật có cùng ảnh với z₀", cover: "Số lớp phủ tối đa của eᶻ",
+      gridHint: "Lưới trong hình chữ nhật [−a, a] × [y₀, y₀ + h] (trên) và ảnh của nó (dưới). Với eᶻ: đường dọc thành đường tròn, đường ngang thành tia; khi h > 2π các đường tròn bị phủ lặp. Kéo điểm vàng ở nửa trên; vòng tròn rỗng là các điểm khác có cùng ảnh.",
+      probe: "Điểm dò", val: "Giá trị", edge: "Hai bờ lát cắt gần nhất", above: "bờ trên (hoặc phải)", below: "bờ dưới (hoặc trái)", jump: "Bước nhảy (trên − dưới)", none: "không có (điểm dò xa lát cắt)",
+      cutHint: "Màu theo giá trị của nhánh đã chọn (với log: theo phần ảo; với các hàm khác: theo argument của giá trị). Nét đỏ là lát cắt, chấm trắng là điểm rẽ nhánh. Màu chỉ đổi đột ngột trên lát cắt. Kéo điểm dò; bảng ghi giá trị ở hai bờ của điểm gần nhất trên lát cắt.",
+      start: "Điểm xuất phát", cont: "log theo dõi liên tục", princ: "Log z (nhánh chính)", sheet: "Tầng k", loops: "Số vòng đã đi",
+      surfHint: "Mặt xoắn ốc gồm các điểm (x, y, θ) với θ là một argument của z = x + iy; mỗi tầng ứng với một giá trị của k trong log z = ln|z| + i(Arg z + 2πk). Kéo góc đã đi: điểm vàng leo lên một tầng sau mỗi vòng, còn hình chiếu của nó trên mặt phẳng z (vòng dưới) quay về chỗ cũ.",
+      nval: "Số giá trị của zᵃ", inf: "vô hạn", factor: "Thừa số mỗi vòng e^(2πia)", curr: "Giá trị theo dõi liên tục", princV: "Giá trị chính", idx: "Chỉ số k",
+      sheetsHint: "Trên: z đi trên đường tròn đơn vị (vẽ hơi xoắn ra ngoài để thấy số vòng). Dưới: chấm xám là các giá trị của zᵃ tại điểm cuối, vòng lam là giá trị chính, đường vàng là giá trị được theo dõi liên tục. Mỗi vòng nhân giá trị với e^(2πia); với a = p/q, sau q vòng mới quay về giá trị ban đầu.",
+      dec: ","
+    },
+    en: {
+      title: "Interactive: elementary functions and branches",
+      tabs: { grid: "Image of a grid", cut: "Branches and cuts", surface: "Riemann surface of log", sheets: "Sheets of zᵃ" },
+      fn: "Function f", gfns: { exp: "eᶻ", sin: "sin z", cosh: "cosh z" },
+      cfns: { log: "log z, cut along the ray α", sqrt: "√z, cut along the ray α", cbrt: "∛z, cut along the ray α", sq21: "√(z−1)·√(z+1), cut [−1, 1]", sq21b: "√(1 − z²), cut (−∞, −1] ∪ [1, ∞)", sqz: "−i√z·√(z−1) = √(z(1−z)), cut [0, 1]", asin: "Arcsin z", atan: "Arctan z" },
+      half: "Half-width a", height: "Height h", y0: "Bottom y₀", alpha: "Cut angle α (deg)", turn: "Angle travelled (deg)", spin: "Rotate surface (deg)", expo: "Exponent a",
+      play: "Play / pause",
+      aopts: { h: "1/2", t: "1/3", tt: "2/3", tq: "3/4", tf: "2/5", irr: "√2 − 1 (irrational)" },
+      domain: "The z-plane", image: "Image under f", wplane: "The image plane",
+      rect: "Rectangle", pre: "Points of the rectangle with the same image as z₀", cover: "Maximum covering number of eᶻ",
+      gridHint: "A grid in the rectangle [−a, a] × [y₀, y₀ + h] (top) and its image (bottom). For eᶻ vertical lines become circles and horizontal lines become rays; when h > 2π the circles are covered more than once. Drag the gold point in the top half; hollow circles mark the other points with the same image.",
+      probe: "Probe", val: "Value", edge: "The two edges of the nearest cut point", above: "upper (or right) edge", below: "lower (or left) edge", jump: "Jump (upper − lower)", none: "none (probe far from the cut)",
+      cutHint: "Colour shows the value of the chosen branch (for log: its imaginary part; for the others: the argument of the value). Red lines are cuts, white dots are branch points. The colour changes abruptly only on the cut. Drag the probe; the panel lists the values on both edges of the nearest cut point.",
+      start: "Starting point", cont: "log followed continuously", princ: "Log z (principal branch)", sheet: "Sheet k", loops: "Loops travelled",
+      surfHint: "The helicoid consists of the points (x, y, θ) where θ is an argument of z = x + iy; each sheet corresponds to one value of k in log z = ln|z| + i(Arg z + 2πk). Drag the angle travelled: the gold point climbs one sheet per loop while its shadow in the z-plane (lower circle) returns to where it started.",
+      nval: "Number of values of zᵃ", inf: "infinite", factor: "Factor per loop e^(2πia)", curr: "Value followed continuously", princV: "Principal value", idx: "Index k",
+      sheetsHint: "Top: z travels on the unit circle (drawn slightly spiralling outward to show the number of loops). Bottom: grey dots are the values of zᵃ at the end point, the blue ring is the principal value, the gold path is the value followed continuously. Each loop multiplies the value by e^(2πia); for a = p/q it takes q loops to return to the starting value.",
+      dec: "."
+    }
+  };
+  var L = TXT[LANG];
+  document.title = L.title;
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  var PI = Math.PI;
+  var S = { tab: "grid", gfn: "exp", a: 1, h: 2 * PI, y0: -PI, z0: { x: 0.5, y: 1 }, cfn: "log", alpha: -180, probe: { x: -1.2, y: 0.25 }, turn: 0, spin: 35, sa: "h", sturn: 0 };
+  var t0 = params.get("tab"); if (t0 && L.tabs[t0]) S.tab = t0;
+  var f0 = params.get("fn");
+  if (f0 && L.gfns[f0] && S.tab === "grid") S.gfn = f0;
+  if (f0 && L.cfns[f0] && S.tab === "cut") S.cfn = f0;
+  function gridDefaults() {
+    if (S.gfn === "exp") { S.a = 1; S.h = 2 * PI; S.y0 = -PI; S.z0 = { x: 0.5, y: 1 }; }
+    else if (S.gfn === "sin") { S.a = PI / 2; S.h = 2; S.y0 = 0; S.z0 = { x: 0.6, y: 0.8 }; }
+    else { S.a = 1.5; S.h = PI; S.y0 = 0; S.z0 = { x: 0.8, y: 1 }; }
+  }
+  gridDefaults();
+  function cutDefaults() { if (S.cfn === "log" || S.cfn === "sqrt" || S.cfn === "cbrt") S.probe = { x: -1.2, y: 0.25 }; else if (S.cfn === "atan") S.probe = { x: 0.2, y: 1.6 }; else if (S.cfn === "sqz") S.probe = { x: 0.5, y: 0.2 }; else S.probe = { x: 1.6, y: 0.2 }; }
+  cutDefaults();
+  function fmt(x, d) { if (!isFinite(x)) return "—"; var s = x.toFixed(d); if (s.indexOf("-0") === 0 && parseFloat(s) === 0) s = s.slice(1); return s.replace(".", L.dec); }
+  function cfmt(z, d) { return fmt(z.x, d) + (z.y < 0 ? " − " : " + ") + fmt(Math.abs(z.y), d) + "i"; }
+  // ---------- complex arithmetic ----------
+  function C(x, y) { return { x: x, y: y }; }
+  function abs(z) { return Math.hypot(z.x, z.y); }
+  function add(a, b) { return C(a.x + b.x, a.y + b.y); }
+  function sub(a, b) { return C(a.x - b.x, a.y - b.y); }
+  function mul(a, b) { return C(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+  function div(a, b) { var d = b.x * b.x + b.y * b.y; return C((a.x * b.x + a.y * b.y) / d, (a.y * b.x - a.x * b.y) / d); }
+  function sc(a, s) { return C(a.x * s, a.y * s); }
+  function cexp(z) { var e = Math.exp(z.x); return C(e * Math.cos(z.y), e * Math.sin(z.y)); }
+  function Arg(z) { return (z.y === 0 && z.x < 0) ? PI : Math.atan2(z.y, z.x); }
+  function Log(z) { return C(Math.log(abs(z)), Arg(z)); }
+  function Sqrt(z) { var r = abs(z); if (r === 0) return C(0, 0); var l = Log(z); return cexp(sc(l, 0.5)); }
+  function csin(z) { return C(Math.sin(z.x) * Math.cosh(z.y), Math.cos(z.x) * Math.sinh(z.y)); }
+  function ccosh(z) { return C(Math.cosh(z.x) * Math.cos(z.y), Math.sinh(z.x) * Math.sin(z.y)); }
+  var I = C(0, 1), ONE = C(1, 0);
+  function logA(z, al) { var rot = cexp(C(0, -(al + PI))); var w = Log(mul(z, rot)); return C(w.x, w.y + al + PI); }
+  function asin(w) { return mul(C(0, -1), Log(add(mul(I, w), Sqrt(sub(ONE, mul(w, w)))))); }
+  function atan(w) { var iw = mul(I, w); return div(sub(Log(add(ONE, iw)), Log(sub(ONE, iw))), C(0, 2)); }
+  var GF = { exp: cexp, sin: csin, cosh: ccosh };
+  function al() { return S.alpha * PI / 180; }
+  var CF = {
+    log: function (z) { return logA(z, al()); },
+    sqrt: function (z) { return cexp(sc(logA(z, al()), 0.5)); },
+    cbrt: function (z) { return cexp(sc(logA(z, al()), 1 / 3)); },
+    sq21: function (z) { return mul(Sqrt(sub(z, ONE)), Sqrt(add(z, ONE))); },
+    sq21b: function (z) { return Sqrt(sub(ONE, mul(z, z))); },
+    sqz: function (z) { return mul(C(0, -1), mul(Sqrt(z), Sqrt(sub(z, ONE)))); },
+    asin: asin, atan: atan
+  };
+  // cut geometry: list of {p: start, d: unit direction, len}
+  function cutSegs() {
+    var big = 50, a = al();
+    switch (S.cfn) {
+      case "log": case "sqrt": case "cbrt": return [{ p: C(0, 0), d: C(Math.cos(a), Math.sin(a)), len: big }];
+      case "sq21": return [{ p: C(-1, 0), d: C(1, 0), len: 2 }];
+      case "sq21b": case "asin": return [{ p: C(1, 0), d: C(1, 0), len: big }, { p: C(-1, 0), d: C(-1, 0), len: big }];
+      case "sqz": return [{ p: C(0, 0), d: C(1, 0), len: 1 }];
+      case "atan": return [{ p: C(0, 1), d: C(0, 1), len: big }, { p: C(0, -1), d: C(0, -1), len: big }];
+    }
+    return [];
+  }
+  function branchPts() {
+    switch (S.cfn) {
+      case "log": case "sqrt": case "cbrt": return [C(0, 0)];
+      case "sq21": case "sq21b": case "asin": return [C(-1, 0), C(1, 0)];
+      case "sqz": return [C(0, 0), C(1, 0)];
+      case "atan": return [C(0, 1), C(0, -1)];
+    }
+    return [];
+  }
+  // ---------- drawing helpers ----------
+  function panel(x0, y0, w, h, cx, cy, hw) { return { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, sc: w / (2 * hw), hw: hw }; }
+  function P(pn, z) { return { x: pn.x0 + pn.w / 2 + (z.x - pn.cx) * pn.sc, y: pn.y0 + pn.h / 2 - (z.y - pn.cy) * pn.sc }; }
+  function Pinv(pn, px, py) { return { x: pn.cx + (px - pn.x0 - pn.w / 2) / pn.sc, y: pn.cy - (py - pn.y0 - pn.h / 2) / pn.sc }; }
+  function axes(pn) {
+    ctx.save(); ctx.beginPath(); ctx.rect(pn.x0, pn.y0, pn.w, pn.h); ctx.clip();
+    ctx.strokeStyle = "#1f3650"; ctx.lineWidth = 1;
+    var hwy = pn.h / 2 / pn.sc, st = Math.pow(10, Math.floor(Math.log(pn.hw) / Math.LN10));
+    for (var gx = Math.ceil((pn.cx - pn.hw) / st) * st; gx <= pn.cx + pn.hw; gx += st) { var p = P(pn, { x: gx, y: 0 }); ctx.beginPath(); ctx.moveTo(p.x, pn.y0); ctx.lineTo(p.x, pn.y0 + pn.h); ctx.stroke(); }
+    for (var gy = Math.ceil((pn.cy - hwy) / st) * st; gy <= pn.cy + hwy; gy += st) { var q = P(pn, { x: 0, y: gy }); ctx.beginPath(); ctx.moveTo(pn.x0, q.y); ctx.lineTo(pn.x0 + pn.w, q.y); ctx.stroke(); }
+    ctx.strokeStyle = "#4a6a8c"; var o = P(pn, { x: 0, y: 0 });
+    ctx.beginPath(); ctx.moveTo(pn.x0, o.y); ctx.lineTo(pn.x0 + pn.w, o.y); ctx.moveTo(o.x, pn.y0); ctx.lineTo(o.x, pn.y0 + pn.h); ctx.stroke();
+    ctx.restore();
+  }
+  function poly(pn, pts, color, width, dash) {
+    ctx.save(); ctx.beginPath(); ctx.rect(pn.x0, pn.y0, pn.w, pn.h); ctx.clip();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+    ctx.beginPath(); var started = false;
+    for (var i = 0; i < pts.length; i++) { var p = P(pn, pts[i]); if (!isFinite(p.x) || !isFinite(p.y)) { started = false; continue; } if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y); }
+    ctx.stroke(); ctx.restore();
+  }
+  function dot(pn, z, color, r) { var p = P(pn, z); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p.x, p.y, r || 5, 0, 2 * PI); ctx.fill(); }
+  function ring(pn, z, color, r) { var p = P(pn, z); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([]); ctx.beginPath(); ctx.arc(p.x, p.y, r || 7, 0, 2 * PI); ctx.stroke(); }
+  function label(x, y, s) { ctx.fillStyle = "#9fb6cc"; ctx.font = "13px sans-serif"; ctx.fillText(s, x, y); }
+  function frame() { ctx.fillStyle = "#0a1522"; ctx.fillRect(0, 0, W, H); }
+  function divider() { ctx.strokeStyle = "#2c4a6b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke(); }
+  function bottomFor(center, pts) {
+    var m = 0; pts.forEach(function (w) { var d = Math.max(Math.abs(w.x - center.x), 2 * Math.abs(w.y - center.y)); if (isFinite(d)) m = Math.max(m, d); });
+    return panel(0, H / 2, W, H / 2, center.x, center.y, Math.max(m * 1.15, 0.05));
+  }
+  var RES = 200, off = document.createElement("canvas"); off.width = RES; off.height = RES; var octx = off.getContext("2d");
+  function hsl(h, s, l) {
+    h = ((h % 1) + 1) % 1; var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    function f(t) { t = ((t % 1) + 1) % 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < 0.5) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; }
+    return [255 * f(h + 1 / 3), 255 * f(h), 255 * f(h - 1 / 3)];
+  }
+  // ---------- tab: grid ----------
+  var TOPG;
+  function preimages(z0) {
+    var out = [], k, a = S.a, inR = function (z) { return z.x >= -a - 1e-9 && z.x <= a + 1e-9 && z.y >= S.y0 - 1e-9 && z.y <= S.y0 + S.h + 1e-9; };
+    for (k = -6; k <= 6; k++) {
+      if (S.gfn === "exp") { var p = C(z0.x, z0.y + 2 * PI * k); if (inR(p)) out.push(p); }
+      else if (S.gfn === "sin") { var p1 = C(z0.x + 2 * PI * k, z0.y), p2 = C(PI - z0.x + 2 * PI * k, -z0.y); if (inR(p1)) out.push(p1); if (inR(p2) && abs(sub(p1, p2)) > 1e-9 && (Math.abs(p2.x - (z0.x + 2 * PI * k)) > 1e-9 || Math.abs(p2.y - z0.y) > 1e-9)) out.push(p2); }
+      else { var q1 = C(z0.x, z0.y + 2 * PI * k), q2 = C(-z0.x, -z0.y + 2 * PI * k); if (inR(q1)) out.push(q1); if (inR(q2) && abs(sub(q1, q2)) > 1e-9) out.push(q2); }
+    }
+    var uniq = []; out.forEach(function (p) { if (!uniq.some(function (u) { return abs(sub(u, p)) < 1e-7; })) uniq.push(p); });
+    return uniq;
+  }
+  function drawGrid() {
+    frame();
+    var a = S.a, h = S.h, y0 = S.y0, hw = Math.max(1.2 * a, 1.2 * h, 1);
+    TOPG = panel(0, 0, W, H / 2, 0, y0 + h / 2, hw); axes(TOPG);
+    var f = GF[S.gfn], lines = [], cols = [], k, j, n = 8;
+    for (k = 0; k <= n; k++) {
+      var xv = -a + 2 * a * k / n, yv = y0 + h * k / n, vl = [], hl = [];
+      for (j = 0; j <= 240; j++) { vl.push(C(xv, y0 + h * j / 240)); hl.push(C(-a + 2 * a * j / 240, yv)); }
+      lines.push(vl); cols.push("#4fc3f7"); lines.push(hl); cols.push("#81c784");
+    }
+    lines.forEach(function (ln, i) { poly(TOPG, ln, cols[i], (i === 0 || i === 1 || i >= lines.length - 2) ? 2 : 1.1); });
+    if (S.gfn === "exp") { for (k = -4; k <= 4; k++) { var yy = -PI + 2 * PI * k; poly(TOPG, [C(-50, yy), C(50, yy)], "rgba(240,98,146,0.55)", 1, [6, 5]); } }
+    var pre = preimages(S.z0);
+    pre.forEach(function (p) { if (abs(sub(p, S.z0)) > 1e-7) ring(TOPG, p, "#ffd54f", 7); });
+    dot(TOPG, S.z0, "#ffd54f"); label(8, 18, L.domain);
+    var imgs = lines.map(function (ln) { return ln.map(f); }), all = [];
+    imgs.forEach(function (l) { all = all.concat(l); });
+    var B = bottomFor(C(0, 0), all); axes(B);
+    imgs.forEach(function (ln, i) { poly(B, ln, i % 2 ? "#81c784" : "#ffb74d", (i === 0 || i === 1 || i >= lines.length - 2) ? 2 : 1.1); });
+    var w0 = f(S.z0); dot(B, w0, "#ffd54f"); divider();
+    label(8, H / 2 + 18, L.image);
+    return { w0: w0, pre: pre };
+  }
+  // ---------- tab: cut ----------
+  var FULL = panel(0, 0, W, H, 0, 0, 2.2);
+  function colorOf(v) {
+    if (!isFinite(v.x) || !isFinite(v.y)) return [10, 21, 34];
+    var hue, m = abs(v);
+    if (S.cfn === "log") { hue = 0.82 * (v.y - al()) / (2 * PI); var band = v.x - Math.floor(v.x * 2) / 2; return hsl(hue, 0.85, 0.42 + 0.22 * band * 2 * 0.6); }
+    hue = (Math.atan2(v.y, v.x) / (2 * PI) + 1) % 1;
+    var lm = Math.log(m + 1e-12) / Math.LN2, fr = lm - Math.floor(lm);
+    return hsl(hue, 0.85, 0.36 + 0.2 * fr);
+  }
+  function nearestCut(z) {
+    var best = null;
+    cutSegs().forEach(function (s) {
+      var t = (z.x - s.p.x) * s.d.x + (z.y - s.p.y) * s.d.y; t = Math.max(0.02, Math.min(s.len - 0.02, t));
+      var c = C(s.p.x + t * s.d.x, s.p.y + t * s.d.y), dd = abs(sub(z, c));
+      var nn = C(-s.d.y, s.d.x); if (nn.y < -1e-12 || (Math.abs(nn.y) < 1e-12 && nn.x < 0)) nn = C(-nn.x, -nn.y);
+      if (!best || dd < best.dist) best = { c: c, n: nn, dist: dd };
+    });
+    return best;
+  }
+  function drawCut() {
+    var F = CF[S.cfn], img = octx.createImageData(RES, RES), px = 2 * FULL.hw / RES;
+    for (var j = 0; j < RES; j++) for (var i = 0; i < RES; i++) {
+      var z = C(-FULL.hw + (i + 0.5) * px, FULL.hw - (j + 0.5) * px), c = colorOf(F(z)), k = 4 * (j * RES + i);
+      img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 0, 0, W, H);
+    ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 1; var o = P(FULL, C(0, 0));
+    ctx.beginPath(); ctx.moveTo(0, o.y); ctx.lineTo(W, o.y); ctx.moveTo(o.x, 0); ctx.lineTo(o.x, H); ctx.stroke();
+    cutSegs().forEach(function (s) { poly(FULL, [s.p, C(s.p.x + s.len * s.d.x, s.p.y + s.len * s.d.y)], "#ff3b3b", 3.5); });
+    branchPts().forEach(function (b) { dot(FULL, b, "#ffffff", 5); });
+    var nc = nearestCut(S.probe), e1 = null, e2 = null;
+    if (nc && nc.dist < 0.6) { var eps = 1e-9; e1 = F(add(nc.c, sc(nc.n, eps))); e2 = F(sub(nc.c, sc(nc.n, eps))); ring(FULL, nc.c, "#ffffff", 6); }
+    dot(FULL, S.probe, "#ffd54f", 6);
+    return { v: F(S.probe), nc: nc, e1: e1, e2: e2 };
+  }
+  // ---------- tab: surface ----------
+  var TH0 = PI / 6, TMAX = 3 * PI;
+  function proj(x, y, t) {
+    var s = S.spin * PI / 180, cs = Math.cos(s), sn = Math.sin(s), xr = x * cs - y * sn, yr = x * sn + y * cs, pitch = 0.42;
+    var zz = t / (2 * PI) * 0.9;
+    return { x: W / 2 + 150 * xr, y: H * 0.62 - 150 * (zz * Math.cos(pitch) + yr * Math.sin(pitch)) };
+  }
+  function line3(pts, color, width) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash([]); ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }); ctx.stroke(); }
+  var SHEETC = ["#7e57c2", "#4fc3f7", "#81c784", "#ffb74d", "#f06292"];
+  function drawSurface() {
+    frame();
+    var r, t, i, rs = [0.25, 0.6, 0.95, 1.3];
+    // base plane circle (shadow)
+    var base = []; for (i = 0; i <= 120; i++) { var a = 2 * PI * i / 120; base.push(proj(Math.cos(a), Math.sin(a), -TMAX - 1.2)); } line3(base, "#2c4a6b", 1.5);
+    for (i = -24; i <= 24; i++) {
+      t = i * PI / 8; var k = Math.round(t / (2 * PI)), col = SHEETC[(k + 2) % 5];
+      var seg = []; for (r = 0.12; r <= 1.45; r += 0.1) seg.push(proj(r * Math.cos(t), r * Math.sin(t), t));
+      line3(seg, col, 0.9);
+    }
+    rs.forEach(function (rr) { var sp = []; for (t = -TMAX; t <= TMAX + 1e-9; t += PI / 60) sp.push(proj(rr * Math.cos(t), rr * Math.sin(t), t)); line3(sp, "rgba(232,240,248,0.35)", 1); });
+    var axis = [proj(0, 0, -TMAX), proj(0, 0, TMAX)]; line3(axis, "#ffffff", 1.5);
+    var tt = TH0 + S.turn * PI / 180, trail = [], shadow = [];
+    var n = Math.max(2, Math.ceil(Math.abs(S.turn) / 3));
+    for (i = 0; i <= n; i++) { var u = TH0 + (tt - TH0) * i / n; trail.push(proj(Math.cos(u), Math.sin(u), u)); shadow.push(proj(Math.cos(u), Math.sin(u), -TMAX - 1.2)); }
+    line3(shadow, "rgba(255,213,79,0.5)", 2); line3(trail, "#ffd54f", 3);
+    var pe = proj(Math.cos(tt), Math.sin(tt), tt), ps = proj(Math.cos(tt), Math.sin(tt), -TMAX - 1.2);
+    ctx.fillStyle = "#ffd54f"; ctx.beginPath(); ctx.arc(pe.x, pe.y, 7, 0, 2 * PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(ps.x, ps.y, 4, 0, 2 * PI); ctx.fill();
+    label(8, 18, "θ ∈ [−3π, 3π]");
+    var z = C(Math.cos(tt), Math.sin(tt)), lc = C(0, tt), lp = Log(z);
+    return { z: z, lc: lc, lp: lp, k: Math.round((tt - lp.y) / (2 * PI)) };
+  }
+  // ---------- tab: sheets ----------
+  var AV = { h: [1, 2], t: [1, 3], tt: [2, 3], tq: [3, 4], tf: [2, 5], irr: null };
+  function aval() { var q = AV[S.sa]; return q ? q[0] / q[1] : Math.SQRT2 - 1; }
+  var TOPS = panel(0, 0, W, H / 2, 0, 0, 3.4), BOTS = panel(0, H / 2, W, H / 2, 0, 0, 2.6);
+  function drawSheets() {
+    frame(); axes(TOPS);
+    var a = aval(), th0 = TH0, tt = S.sturn * PI / 180, n = Math.max(2, Math.ceil(Math.abs(S.sturn) / 2)), i, path = [], wpath = [];
+    var circ = []; for (i = 0; i <= 120; i++) circ.push(C(Math.cos(2 * PI * i / 120), Math.sin(2 * PI * i / 120)));
+    poly(TOPS, circ, "#2c4a6b", 1.2);
+    for (i = 0; i <= n; i++) { var u = tt * i / n, rv = 1 + 0.07 * Math.abs(u) / (2 * PI); path.push(C(rv * Math.cos(th0 + u), rv * Math.sin(th0 + u))); wpath.push(cexp(C(0, a * (th0 + u)))); }
+    poly(TOPS, path, "#ffd54f", 2.5);
+    dot(TOPS, C(0, 0), "#ffffff", 4);
+    var zEnd = C(Math.cos(th0 + tt), Math.sin(th0 + tt));
+    dot(TOPS, C(Math.cos(th0), Math.sin(th0)), "#81c784", 5); dot(TOPS, path[path.length - 1], "#ffd54f", 6);
+    label(8, 18, L.domain);
+    axes(BOTS); poly(BOTS, circ, "#2c4a6b", 1.2);
+    var q = AV[S.sa], K = q ? q[1] : 40, argE = Arg(zEnd), vals = [];
+    for (i = 0; i < K; i++) { var v = cexp(C(0, a * (argE + 2 * PI * i))); vals.push(v); dot(BOTS, v, "rgba(200,215,230,0.75)", q ? 5 : 3); }
+    var princ = cexp(C(0, a * argE)); ring(BOTS, princ, "#4fc3f7", 9);
+    poly(BOTS, wpath, "#ffd54f", 2.5);
+    var cur = wpath[wpath.length - 1]; dot(BOTS, cur, "#ffd54f", 6); dot(BOTS, wpath[0], "#81c784", 5);
+    divider(); label(8, H / 2 + 18, L.wplane);
+    var k = Math.round((th0 + tt - argE) / (2 * PI));
+    return { a: a, q: q, cur: cur, princ: princ, k: k, loops: tt / (2 * PI), z: zEnd };
+  }
+  // ---------- controls ----------
+  function sel(id, lab, opts, cur) {
+    var h = '<div class="row"><label>' + lab + '</label><select id="' + id + '">';
+    Object.keys(opts).forEach(function (k) { h += '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + opts[k] + "</option>"; });
+    return h + "</select></div>";
+  }
+  function rng(id, lab, mn, mx, stp, cur) { return '<div class="row"><label>' + lab + '</label><input type="range" id="' + id + '" min="' + mn + '" max="' + mx + '" step="' + stp + '" value="' + cur + '"><span class="val" id="' + id + 'v"></span></div>'; }
+  var timer = null;
+  function stopTimer() { if (timer !== null) { clearInterval(timer); timer = null; } }
+  function buildControls() {
+    stopTimer();
+    var c = document.getElementById("controls"), h = "<h3>" + L.tabs[S.tab] + "</h3>";
+    if (S.tab === "grid") h += sel("gfn", L.fn, L.gfns, S.gfn) + rng("a", L.half, 0.2, 3, 0.01, S.a) + rng("h", L.height, 0.3, 10, 0.01, S.h) + rng("y0", L.y0, -6, 4, 0.01, S.y0);
+    if (S.tab === "cut") h += sel("cfn", L.fn, L.cfns, S.cfn) + rng("alpha", L.alpha, -180, 180, 1, S.alpha);
+    if (S.tab === "surface") h += rng("turn", L.turn, -480, 480, 1, S.turn) + rng("spin", L.spin, -180, 180, 1, S.spin) + '<div class="row"><button class="act" id="play">' + L.play + "</button></div>";
+    if (S.tab === "sheets") h += sel("sa", L.expo, L.aopts, S.sa) + rng("sturn", L.turn, -1800, 1800, 1, S.sturn) + '<div class="row"><button class="act" id="play">' + L.play + "</button></div>";
+    c.innerHTML = h;
+    ["gfn", "cfn", "sa"].forEach(function (id) { var e = document.getElementById(id); if (e) e.addEventListener("change", function () { S[id] = e.value; if (id === "gfn") { gridDefaults(); buildControls(); } if (id === "cfn") { cutDefaults(); } redraw(); }); });
+    ["a", "h", "y0", "alpha", "turn", "spin", "sturn"].forEach(function (id) {
+      var e = document.getElementById(id); if (!e) return;
+      var show = function () { document.getElementById(id + "v").textContent = fmt(S[id], (id === "alpha" || id === "turn" || id === "spin" || id === "sturn") ? 0 : 2); };
+      e.addEventListener("input", function () { S[id] = parseFloat(e.value); show(); redraw(); }); show();
+    });
+    var pb = document.getElementById("play");
+    if (pb) pb.addEventListener("click", function () {
+      if (timer !== null) { stopTimer(); return; }
+      var key = S.tab === "surface" ? "turn" : "sturn", mx = S.tab === "surface" ? 480 : 1800;
+      timer = setInterval(function () { S[key] += 4; if (S[key] > mx) S[key] = -mx; var e = document.getElementById(key); if (e) { e.value = S[key]; document.getElementById(key + "v").textContent = fmt(S[key], 0); } redraw(); }, 40);
+    });
+  }
+  function redraw() {
+    var r = "", hint = "";
+    if (S.tab === "grid") {
+      var g = drawGrid();
+      r += L.rect + ": [" + fmt(-S.a, 2) + "; " + fmt(S.a, 2) + "] × [" + fmt(S.y0, 2) + "; " + fmt(S.y0 + S.h, 2) + "]<br>z₀ = <b>" + cfmt(S.z0, 3) + "</b>, f(z₀) = " + cfmt(g.w0, 4) + "<br>" + L.pre + ": <b>" + g.pre.length + "</b>";
+      if (S.gfn === "exp") r += "<br>h / 2π = " + fmt(S.h / (2 * PI), 3) + ", " + L.cover + ": <b>" + Math.max(1, Math.ceil(S.h / (2 * PI) - 1e-9)) + "</b>";
+      hint = L.gridHint;
+    } else if (S.tab === "cut") {
+      var q = drawCut();
+      r += L.probe + " z = <b>" + cfmt(S.probe, 3) + "</b><br>" + L.val + ": <b>" + cfmt(q.v, 4) + "</b><br>" + L.edge + ":<br>";
+      if (q.e1) r += "c = " + cfmt(q.nc.c, 3) + "<br>" + L.above + ": " + cfmt(q.e1, 4) + "<br>" + L.below + ": " + cfmt(q.e2, 4) + "<br>" + L.jump + ": <b>" + cfmt(sub(q.e1, q.e2), 4) + "</b>";
+      else r += L.none;
+      hint = L.cutHint;
+    } else if (S.tab === "surface") {
+      var s = drawSurface();
+      r += L.start + ": e^(iπ/6)<br>" + L.loops + ": " + fmt(S.turn / 360, 3) + "<br>z = " + cfmt(s.z, 4) + "<br>" + L.cont + ": <b>" + cfmt(s.lc, 4) + "</b><br>" + L.princ + ": " + cfmt(s.lp, 4) + "<br>" + L.sheet + " = <b>" + s.k + "</b>";
+      hint = L.surfHint;
+    } else {
+      var t = drawSheets(), fac = cexp(C(0, 2 * PI * t.a));
+      r += "a = <b>" + (t.q ? t.q[0] + "/" + t.q[1] : fmt(t.a, 5)) + "</b>, " + L.nval + ": <b>" + (t.q ? t.q[1] : L.inf) + "</b><br>" + L.factor + " = " + cfmt(fac, 4) + "<br>" + L.loops + ": " + fmt(t.loops, 3) + "<br>z = " + cfmt(t.z, 4) + "<br>" + L.curr + ": <b>" + cfmt(t.cur, 4) + "</b><br>" + L.princV + ": " + cfmt(t.princ, 4) + "<br>" + L.idx + " = <b>" + t.k + "</b>" + (t.q ? " (k mod " + t.q[1] + " = " + (((t.k % t.q[1]) + t.q[1]) % t.q[1]) + ")" : "");
+      hint = L.sheetsHint;
+    }
+    document.getElementById("readout").innerHTML = r; document.getElementById("hint").textContent = hint;
+  }
+  function buildTabs() {
+    var t = document.getElementById("tabs"); t.innerHTML = "";
+    Object.keys(L.tabs).forEach(function (k) { var b = document.createElement("button"); b.className = "tab" + (S.tab === k ? " active" : ""); b.textContent = L.tabs[k]; b.addEventListener("click", function () { S.tab = k; buildTabs(); buildControls(); redraw(); }); t.appendChild(b); });
+  }
+  // ---------- pointer ----------
+  var drag = false;
+  function evPos(e) { var rc = cv.getBoundingClientRect(); return { x: (e.clientX - rc.left) * W / rc.width, y: (e.clientY - rc.top) * H / rc.height }; }
+  function setFrom(p) {
+    if (S.tab === "grid") { if (p.y > H / 2 || !TOPG) return false; var z = Pinv(TOPG, p.x, p.y); S.z0 = C(Math.round(z.x * 100) / 100, Math.round(z.y * 100) / 100); return true; }
+    if (S.tab === "cut") { var w = Pinv(FULL, p.x, p.y); S.probe = C(Math.round(w.x * 100) / 100, Math.round(w.y * 100) / 100); return true; }
+    return false;
+  }
+  cv.addEventListener("pointerdown", function (e) { if (setFrom(evPos(e))) { drag = true; if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); redraw(); } });
+  cv.addEventListener("pointermove", function (e) { if (drag && setFrom(evPos(e))) redraw(); });
+  function end() { drag = false; }
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  buildTabs(); buildControls(); redraw();
+})();
+</script>
+</body>
+</html>
