@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minh hoạ: tô-pô, hàm phức và mặt cầu Riemann</title>
+<style>
+  :root { --bg:#0d1b2a; --panel:#13283f; --line:#2c4a6b; --text:#e8f0f8; --muted:#9fb6cc; --a:#4fc3f7; --b:#ffb74d; --c:#81c784; --d:#f06292; --gold:#ffd54f; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:"Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size:14px; }
+  #app { max-width:1000px; margin:0 auto; padding:10px 12px 14px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .tab { flex:1 1 110px; padding:8px 8px; border:1px solid var(--line); background:var(--panel); color:var(--muted); border-radius:8px; cursor:pointer; font-size:13.5px; }
+  .tab.active { background:#1d4466; color:#fff; border-color:var(--a); }
+  .layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(250px,1fr); gap:12px; }
+  @media (max-width:720px) { .layout { grid-template-columns:1fr; } }
+  canvas#cv { width:100%; height:auto; aspect-ratio:1/1; max-height:540px; background:#0a1522; border:1px solid var(--line); border-radius:10px; touch-action:none; display:block; }
+  canvas#cv2 { width:100%; height:auto; background:#0a1522; border:1px solid var(--line); border-radius:8px; display:block; margin-top:8px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .panel h3 { margin:0 0 8px; font-size:15px; color:var(--a); }
+  .row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  .row label { color:var(--muted); min-width:90px; }
+  select { padding:4px 6px; border:1px solid var(--line); background:#0a1522; color:var(--text); border-radius:6px; max-width:100%; }
+  input[type=range] { flex:1 1 120px; accent-color:var(--a); }
+  .val { min-width:46px; text-align:right; font-variant-numeric:tabular-nums; }
+  .readout { font-family:"Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size:15px; line-height:1.7; }
+  .readout b { color:var(--gold); font-weight:600; }
+  .hint { color:var(--muted); font-size:12.5px; margin-top:6px; }
+  .yes { color:var(--c); } .no { color:var(--d); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="tabs" id="tabs"></div>
+  <div class="layout">
+    <canvas id="cv" width="640" height="640"></canvas>
+    <div>
+      <div class="panel" id="controls"></div>
+      <div class="panel" style="margin-top:10px"><div class="readout" id="readout"></div><canvas id="cv2" width="320" height="170" style="display:none"></canvas><div class="hint" id="hint"></div></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var LANG = params.get("lang") === "en" ? "en" : "vi";
+  document.documentElement.lang = LANG;
+  var TXT = {
+    vi: {
+      title: "Minh hoạ: tô-pô, hàm phức và mặt cầu Riemann",
+      tabs: { sets: "Tập mở và miền", series: "Dãy và chuỗi", color: "Tô màu miền", grid: "Ảnh của lưới", uniform: "Hội tụ đều", sphere: "Mặt cầu Riemann", curves: "Đường cong" },
+      set: "Tập", fn: "Hàm f", series: "Chuỗi", terms: "Số số hạng N", radius: "Bán kính r", curve: "Đường cong", param: "Tham số t", cx: "Tâm: phần thực", cy: "Tâm: phần ảo", cr: "Bán kính", zx: "Điểm z: thực", zy: "Điểm z: ảo", gridn: "Số đường lưới", gridR: "Cỡ lưới",
+      sets: { disk: "Đĩa mở |z| < 1,5", cdisk: "Đĩa đóng |z| ≤ 1,5", half: "|z − 1| < |z + 1| (Re z > 0)", ann: "Vành khăn 1 < |z| < 2", punct: "Đĩa thủng 0 < |z| < 1,5", two: "Hai đĩa rời nhau" },
+      inSet: "z thuộc tập", notIn: "z không thuộc tập", interior: "z là điểm trong; đĩa lớn nhất có bán kính", boundary: "z là điểm biên: mọi đĩa quanh z đều chứa điểm ngoài tập",
+      isOpen: "Tập mở", isConn: "Liên thông", isDom: "Là miền", yes: "có", no: "không",
+      setsHint: "Kéo điểm z. Ở tập mở, mọi điểm của tập đều có một đĩa vàng dương; ở đĩa đóng, điểm trên đường tròn biên thuộc tập nhưng không có đĩa nào.",
+      partial: "Tổng riêng", limit: "Tổng chính xác", diverge: "Chuỗi phân kỳ tại z này", condconv: "hội tụ nhưng không tuyệt đối (|z| = 1)",
+      seriesHint: "Đường gấp khúc nối S₀, S₁, …, S_N. Kéo z lên đường tròn đơn vị với chuỗi Σ zⁿ/n: tổng riêng xoắn dần về giới hạn, trừ tại z = 1.",
+      colorHint: "Sắc độ là arg f(z): đỏ ứng với số thực dương, vàng-lục, lam, tím đi ngược chiều kim đồng hồ. Vòng đồng mức là |f| = 2ᵏ. Không điểm là nơi mọi màu gặp nhau; cực là nơi các vòng dồn lại.",
+      gridHint: "Lưới mờ là lưới gốc, lưới sáng là ảnh của nó qua f. Với f chỉnh hình (không có z̄), các đường ảnh cắt nhau vuông góc ở nơi f′ ≠ 0; với f(z) = z̄ + 0,3z² thì không.",
+      hover: "Rê chuột: z =", value: "f(z) =",
+      supErr: "Sai số lớn nhất trên |z| ≤ r", needTerms: "Số số hạng để sai số < 10⁻³",
+      uniformHint: "Đĩa được tô theo sai số |1/(1 − z) − S_N(z)|. Đồ thị bên dưới: sai số lớn nhất r^{N+1}/(1 − r) theo N. Khi r → 1 số số hạng cần dùng tăng không giới hạn: hội tụ không đều trên cả đĩa đơn vị.",
+      sphereHint: "Kéo để xoay. Đường tròn trên mặt phẳng (cam) và ảnh của nó trên mặt cầu (lục). Ảnh luôn là một đường tròn trên mặt cầu, và nó đi qua cực bắc N đúng khi đường cong trên mặt phẳng là đường thẳng. Khi |c| = r, đường tròn đi qua 0 và ảnh của nó qua 1/z là một đường thẳng.",
+      onSphere: "Điểm trên mặt cầu", chiInf: "χ(z, ∞)", chi0: "χ(z, 0)", throughN: "Đường tròn ảnh đi qua N: không (luôn là đường tròn của mặt phẳng)",
+      length: "Độ dài đã đi", total: "Tổng độ dài", tangent: "γ′(t)",
+      curves: { circle: "Đường tròn 1,5e^{it}", ellipse: "Elip 2cos t + i sin t", spiral: "Xoắn ốc e^{(−0,1+i)t}", cardioid: "Hình tim (1 + cos t)e^{it}", cycloid: "Cycloid (t − sin t) + i(1 − cos t)" },
+      curvesHint: "Mũi tên là véc-tơ tiếp tuyến γ′(t) (thu nhỏ một nửa). Độ dài được tính bằng quy tắc Simpson cho ∫|γ′|.",
+      dec: ","
+    },
+    en: {
+      title: "Interactive: topology, complex functions and the Riemann sphere",
+      tabs: { sets: "Open sets and domains", series: "Sequences and series", color: "Domain coloring", grid: "Image of a grid", uniform: "Uniform convergence", sphere: "Riemann sphere", curves: "Curves" },
+      set: "Set", fn: "Function f", series: "Series", terms: "Number of terms N", radius: "Radius r", curve: "Curve", param: "Parameter t", cx: "Centre: real", cy: "Centre: imaginary", cr: "Radius", zx: "Point z: real", zy: "Point z: imaginary", gridn: "Grid lines", gridR: "Grid size",
+      sets: { disk: "Open disc |z| < 1.5", cdisk: "Closed disc |z| ≤ 1.5", half: "|z − 1| < |z + 1| (Re z > 0)", ann: "Annulus 1 < |z| < 2", punct: "Punctured disc 0 < |z| < 1.5", two: "Two disjoint discs" },
+      inSet: "z is in the set", notIn: "z is not in the set", interior: "z is an interior point; the largest disc has radius", boundary: "z is a boundary point: every disc around z contains points outside the set",
+      isOpen: "Open", isConn: "Connected", isDom: "Domain", yes: "yes", no: "no",
+      setsHint: "Drag the point z. In an open set every point of the set has a gold disc of positive radius; in the closed disc, points on the boundary circle belong to the set but have no such disc.",
+      partial: "Partial sum", limit: "Exact sum", diverge: "The series diverges at this z", condconv: "converges, but not absolutely (|z| = 1)",
+      seriesHint: "The polyline joins S₀, S₁, …, S_N. Drag z onto the unit circle with Σ zⁿ/n: the partial sums spiral into the limit, except at z = 1.",
+      colorHint: "Hue is arg f(z): red for positive reals, then yellow-green, blue, purple counter-clockwise. Level rings are |f| = 2ᵏ. A zero is where all colours meet; at a pole the rings pile up.",
+      gridHint: "The faint grid is the original grid, the bright one its image under f. For holomorphic f (no z̄) the image curves meet at right angles where f′ ≠ 0; for f(z) = z̄ + 0.3z² they do not.",
+      hover: "Hover: z =", value: "f(z) =",
+      supErr: "Largest error on |z| ≤ r", needTerms: "Terms needed for error < 10⁻³",
+      uniformHint: "The disc is coloured by the error |1/(1 − z) − S_N(z)|. The plot below shows the largest error r^{N+1}/(1 − r) against N. As r → 1 the number of terms needed grows without bound: the convergence is not uniform on the whole unit disc.",
+      sphereHint: "Drag to rotate. The circle in the plane (orange) and its image on the sphere (green). The image is always a circle on the sphere, and it passes through the north pole N exactly when the plane curve is a line. When |c| = r the circle passes through 0 and its image under 1/z is a line.",
+      onSphere: "Point on the sphere", chiInf: "χ(z, ∞)", chi0: "χ(z, 0)", throughN: "Image circle passes through N: no (it is always a circle of the plane)",
+      length: "Length so far", total: "Total length", tangent: "γ′(t)",
+      curves: { circle: "Circle 1.5e^{it}", ellipse: "Ellipse 2cos t + i sin t", spiral: "Spiral e^{(−0.1+i)t}", cardioid: "Cardioid (1 + cos t)e^{it}", cycloid: "Cycloid (t − sin t) + i(1 − cos t)" },
+      curvesHint: "The arrow is the tangent vector γ′(t) (drawn at half length). The length is computed with Simpson's rule for ∫|γ′|.",
+      dec: "."
+    }
+  };
+  var L = TXT[LANG];
+  document.title = L.title;
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var cv2 = document.getElementById("cv2"), ctx2 = cv2.getContext("2d");
+  var W = cv.width, H = cv.height;
+
+  // ---------- complex helpers ----------
+  function C(x, y) { return { x: x, y: y || 0 }; }
+  function add(a, b) { return C(a.x + b.x, a.y + b.y); }
+  function sub(a, b) { return C(a.x - b.x, a.y - b.y); }
+  function mul(a, b) { return C(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+  function div(a, b) { var d = b.x * b.x + b.y * b.y; return C((a.x * b.x + a.y * b.y) / d, (a.y * b.x - a.x * b.y) / d); }
+  function cexp(a) { var e = Math.exp(a.x); return C(e * Math.cos(a.y), e * Math.sin(a.y)); }
+  function clog(a) { return C(Math.log(Math.hypot(a.x, a.y)), Math.atan2(a.y, a.x)); }
+  function csin(a) { return C(Math.sin(a.x) * Math.cosh(a.y), Math.cos(a.x) * Math.sinh(a.y)); }
+  function abs(a) { return Math.hypot(a.x, a.y); }
+  function fmt(x, d) { if (d === undefined) d = 3; var v = Math.abs(x) < 5e-10 ? 0 : x; var s = v.toFixed(d); if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, ""); if (s === "-0" || s === "") s = "0"; return L.dec === "," ? s.replace(".", ",") : s; }
+  function cfmt(p, d) { if (!isFinite(p.x) || !isFinite(p.y)) return "∞"; return fmt(p.x, d) + (p.y < 0 ? " − " : " + ") + fmt(Math.abs(p.y), d) + "i"; }
+
+  var FUNCS = {
+    id: { s: "z", f: function (z) { return z; } },
+    sq: { s: "z²", f: function (z) { return mul(z, z); } },
+    cube: { s: "z³ − 1", f: function (z) { return sub(mul(z, mul(z, z)), C(1)); } },
+    inv: { s: "1/z", f: function (z) { return div(C(1), z); } },
+    mob: { s: "(z − 1)/(z + 1)", f: function (z) { return div(sub(z, C(1)), add(z, C(1))); } },
+    exp: { s: "e^z", f: cexp },
+    sin: { s: "sin z", f: csin },
+    rat: { s: "1/(z² + 1)", f: function (z) { return div(C(1), add(mul(z, z), C(1))); } },
+    conj: { s: "z̄ + 0,3z²", f: function (z) { return add(C(z.x, -z.y), mul(C(0.3), mul(z, z))); } }
+  };
+  if (LANG === "en") FUNCS.conj.s = "z̄ + 0.3z²";
+
+  var S = { tab: "sets", set: "disk", z: C(0.6, 0.4), series: "log", N: 30, zs: C(0.3, 0.9), fn: "sq", gridn: 9, gridR: 1.5, r: 0.8, Nu: 10,
+    yaw: -0.6, pitch: 0.35, c: C(0.8, 0.4), cr: 0.9, zp: C(1, 1), curve: "spiral", t: 4, hover: null };
+  var initialTab = params.get("tab"); if (initialTab && L.tabs[initialTab]) S.tab = initialTab;
+  var VR = 3;
+  function toPx(p) { return { x: (p.x + VR) / (2 * VR) * W, y: (VR - p.y) / (2 * VR) * H }; }
+  function fromPx(px, py) { return C(px / W * 2 * VR - VR, VR - py / H * 2 * VR); }
+  function setView() { VR = { sets: 3, series: 3, color: 3, grid: 3, uniform: 1.25, sphere: 3, curves: 3 }[S.tab]; if (S.tab === "curves" && S.curve === "cycloid") VR = 4; }
+
+  function axes() {
+    ctx.strokeStyle = "#1c3550"; ctx.lineWidth = 1;
+    for (var k = Math.ceil(-VR); k <= VR; k++) {
+      var a = toPx(C(k, 0)), b = toPx(C(0, k));
+      ctx.beginPath(); ctx.moveTo(a.x, 0); ctx.lineTo(a.x, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, b.y); ctx.lineTo(W, b.y); ctx.stroke();
+    }
+    var o = toPx(C(0, 0)); ctx.strokeStyle = "#4a6a8a"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, o.y); ctx.lineTo(W, o.y); ctx.moveTo(o.x, 0); ctx.lineTo(o.x, H); ctx.stroke();
+  }
+  function circle(c, r, color, width, fill) {
+    var p = toPx(c); ctx.beginPath(); ctx.arc(p.x, p.y, r / (2 * VR) * W, 0, 2 * Math.PI);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (color) { ctx.strokeStyle = color; ctx.lineWidth = width || 1.5; ctx.stroke(); }
+  }
+  function dot(p, color, rad) { var q = toPx(p); ctx.beginPath(); ctx.arc(q.x, q.y, rad || 6, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = "#0a1522"; ctx.lineWidth = 1.5; ctx.stroke(); }
+  function label(p, text, color, dx, dy) { var q = toPx(p); ctx.fillStyle = color; ctx.font = "15px sans-serif"; ctx.fillText(text, q.x + (dx || 8), q.y + (dy || -8)); }
+
+  // ---------- tab: sets ----------
+  var SETS = {
+    disk: { open: true, conn: true, mem: function (z) { return abs(z) < 1.5; }, dist: function (z) { return 1.5 - abs(z); } },
+    cdisk: { open: false, conn: true, mem: function (z) { return abs(z) <= 1.5 + 0.02; }, dist: function (z) { return 1.5 - abs(z); } },
+    half: { open: true, conn: true, mem: function (z) { return z.x > 0; }, dist: function (z) { return z.x; } },
+    ann: { open: true, conn: true, mem: function (z) { var r = abs(z); return r > 1 && r < 2; }, dist: function (z) { var r = abs(z); return Math.min(r - 1, 2 - r); } },
+    punct: { open: true, conn: true, mem: function (z) { var r = abs(z); return r > 0 && r < 1.5; }, dist: function (z) { var r = abs(z); return Math.min(r, 1.5 - r); } },
+    two: { open: true, conn: false, mem: function (z) { return abs(sub(z, C(-1.4))) < 1 || abs(sub(z, C(1.4))) < 1; }, dist: function (z) { return Math.max(1 - abs(sub(z, C(-1.4))), 1 - abs(sub(z, C(1.4)))); } }
+  };
+  function drawSets() {
+    var st = SETS[S.set], img = ctx.createImageData(W, H), step = 2;
+    for (var py = 0; py < H; py += step) for (var px = 0; px < W; px += step) {
+      if (st.mem(fromPx(px, py))) for (var a = 0; a < step; a++) for (var b = 0; b < step; b++) { var i = ((py + a) * W + px + b) * 4; img.data[i] = 30; img.data[i + 1] = 80; img.data[i + 2] = 120; img.data[i + 3] = 255; }
+    }
+    ctx.putImageData(img, 0, 0); axes();
+    var dash = !st.open; ctx.setLineDash(dash ? [] : [7, 6]);
+    if (S.set === "disk" || S.set === "cdisk") circle(C(0, 0), 1.5, "#9fd3ff", 2);
+    if (S.set === "punct") { circle(C(0, 0), 1.5, "#9fd3ff", 2); ctx.setLineDash([]); circle(C(0, 0), 0.06, "#9fd3ff", 2, "#0a1522"); }
+    if (S.set === "ann") { circle(C(0, 0), 1, "#9fd3ff", 2); circle(C(0, 0), 2, "#9fd3ff", 2); }
+    if (S.set === "two") { circle(C(-1.4, 0), 1, "#9fd3ff", 2); circle(C(1.4, 0), 1, "#9fd3ff", 2); }
+    if (S.set === "half") { var o = toPx(C(0, 0)); ctx.strokeStyle = "#9fd3ff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(o.x, 0); ctx.lineTo(o.x, H); ctx.stroke(); }
+    ctx.setLineDash([]);
+    if (st.mem(S.z)) { var d = st.dist(S.z); if (d > 0.015) circle(S.z, d, "#ffd54f", 2, "rgba(255,213,79,0.22)"); }
+    dot(S.z, "#ffb74d"); label(S.z, "z", "#ffb74d");
+  }
+  // ---------- tab: series ----------
+  function seriesTerm(z, n, kind) {
+    if (kind === "geo") return n === 0 ? C(1) : powc(z, n);
+    if (kind === "log") return n === 0 ? C(0) : mul(C(1 / n), powc(z, n));
+    if (kind === "sq") return n === 0 ? C(0) : mul(C(1 / (n * n)), powc(z, n));
+    var f = 1; for (var k = 2; k <= n; k++) f *= k; return mul(C(1 / f), powc(z, n));
+  }
+  function powc(z, n) { var r = Math.pow(abs(z), n), t = Math.atan2(z.y, z.x) * n; return C(r * Math.cos(t), r * Math.sin(t)); }
+  function seriesLimit(z, kind) {
+    var r = abs(z);
+    if (kind === "geo") return r < 1 ? div(C(1), sub(C(1), z)) : null;
+    if (kind === "log") return (r <= 1.0005 && abs(sub(z, C(1))) > 1e-3) ? mul(C(-1), clog(sub(C(1), z))) : null;
+    if (kind === "sq") { if (r > 1.0005) return null; var s = C(0), p = C(1); for (var n = 1; n <= 4000; n++) { p = mul(p, z); s = add(s, mul(C(1 / (n * n)), p)); } return s; }
+    return cexp(z);
+  }
+  function drawSeries() {
+    axes(); circle(C(0, 0), 1, "#4a6a8a", 1.2);
+    var s = C(0), pts = [];
+    for (var n = 0; n <= S.N; n++) { s = add(s, seriesTerm(S.zs, n, S.series)); pts.push(s); }
+    ctx.strokeStyle = "#81c784"; ctx.lineWidth = 1.6; ctx.beginPath();
+    for (var k = 0; k < pts.length; k++) { var q = toPx(C(Math.max(-50, Math.min(50, pts[k].x)), Math.max(-50, Math.min(50, pts[k].y)))); if (k === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y); }
+    ctx.stroke();
+    for (k = 0; k < pts.length; k++) if (abs(pts[k]) < 2 * VR) { var q2 = toPx(pts[k]); ctx.beginPath(); ctx.arc(q2.x, q2.y, 2.4, 0, 6.3); ctx.fillStyle = "#a5d6a7"; ctx.fill(); }
+    var lim = seriesLimit(S.zs, S.series); if (lim) { dot(lim, "#ffd54f", 7); }
+    dot(S.zs, "#ffb74d"); label(S.zs, "z", "#ffb74d");
+    return { last: pts[pts.length - 1], lim: lim };
+  }
+  // ---------- tab: domain coloring ----------
+  function hsl2rgb(h, s, l) { var a = s * Math.min(l, 1 - l); function f(n) { var k = (n + h * 12) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); } return [f(0) * 255, f(8) * 255, f(4) * 255]; }
+  function drawColor() {
+    var f = FUNCS[S.fn].f, img = ctx.createImageData(W, H), step = 2;
+    for (var py = 0; py < H; py += step) for (var px = 0; px < W; px += step) {
+      var w = f(fromPx(px + 1, py + 1)), m = abs(w), rgb;
+      if (!isFinite(m)) rgb = [255, 255, 255]; else {
+        var h = (Math.atan2(w.y, w.x) / (2 * Math.PI) + 1) % 1, lg = Math.log(m) / Math.LN2, fr = lg - Math.floor(lg);
+        rgb = hsl2rgb(h, 0.9, 0.32 + 0.28 * fr);
+      }
+      for (var a = 0; a < step; a++) for (var b = 0; b < step; b++) { var i = ((py + a) * W + px + b) * 4; img.data[i] = rgb[0]; img.data[i + 1] = rgb[1]; img.data[i + 2] = rgb[2]; img.data[i + 3] = 255; }
+    }
+    ctx.putImageData(img, 0, 0);
+    var o = toPx(C(0, 0)); ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, o.y); ctx.lineTo(W, o.y); ctx.moveTo(o.x, 0); ctx.lineTo(o.x, H); ctx.stroke();
+  }
+  // ---------- tab: grid ----------
+  function drawGrid() {
+    axes(); var f = FUNCS[S.fn].f, n = S.gridn, R = S.gridR, steps = 160;
+    function line(p0, p1, color, width, map) {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); var pen = false;
+      for (var k = 0; k <= steps; k++) {
+        var z = C(p0.x + (p1.x - p0.x) * k / steps, p0.y + (p1.y - p0.y) * k / steps), w = map ? f(z) : z;
+        if (!isFinite(w.x) || !isFinite(w.y) || abs(w) > 40) { pen = false; continue; }
+        var q = toPx(w); if (!pen) { ctx.moveTo(q.x, q.y); pen = true; } else ctx.lineTo(q.x, q.y);
+      }
+      ctx.stroke();
+    }
+    for (var pass = 0; pass < 2; pass++) for (var j = 0; j < n; j++) {
+      var s = -R + 2 * R * j / (n - 1);
+      line(C(s, -R), C(s, R), pass ? "#4fc3f7" : "rgba(79,195,247,0.25)", pass ? 1.6 : 1, pass === 1);
+      line(C(-R, s), C(R, s), pass ? "#ffb74d" : "rgba(255,183,77,0.25)", pass ? 1.6 : 1, pass === 1);
+    }
+  }
+  // ---------- tab: uniform ----------
+  function drawUniform() {
+    var img = ctx.createImageData(W, H), step = 2, N = S.Nu;
+    for (var py = 0; py < H; py += step) for (var px = 0; px < W; px += step) {
+      var z = fromPx(px + 1, py + 1), rgb = [10, 21, 34];
+      if (abs(z) < 1) {
+        var e = abs(div(powc(z, N + 1), sub(C(1), z))), t = Math.max(0, Math.min(1, (Math.log(e) / Math.LN10 + 6) / 7));
+        rgb = [40 + 215 * t, 60 + 120 * (1 - Math.abs(t - 0.5) * 2), 160 * (1 - t) + 40];
+      }
+      for (var a = 0; a < step; a++) for (var b = 0; b < step; b++) { var i = ((py + a) * W + px + b) * 4; img.data[i] = rgb[0]; img.data[i + 1] = rgb[1]; img.data[i + 2] = rgb[2]; img.data[i + 3] = 255; }
+    }
+    ctx.putImageData(img, 0, 0); axes(); circle(C(0, 0), 1, "#e8f0f8", 1.5); circle(C(0, 0), S.r, "#ffd54f", 2.2);
+    // error plot
+    cv2.style.display = "block"; var w2 = cv2.width, h2 = cv2.height; ctx2.fillStyle = "#0a1522"; ctx2.fillRect(0, 0, w2, h2);
+    ctx2.strokeStyle = "#2c4a6b"; ctx2.lineWidth = 1; ctx2.font = "11px sans-serif"; ctx2.fillStyle = "#9fb6cc";
+    for (var d = 0; d >= -6; d -= 2) { var yy = 10 + (-d) / 7 * (h2 - 30); ctx2.beginPath(); ctx2.moveTo(30, yy); ctx2.lineTo(w2, yy); ctx2.stroke(); ctx2.fillText("1e" + d, 2, yy + 4); }
+    ctx2.fillText("N", w2 - 12, h2 - 4);
+    ctx2.strokeStyle = "#ffd54f"; ctx2.lineWidth = 1.8; ctx2.beginPath();
+    for (var k = 0; k <= 100; k++) { var err = Math.pow(S.r, k + 1) / (1 - S.r), y = 10 + Math.min(7, Math.max(0, -Math.log(err) / Math.LN10)) / 7 * (h2 - 30); var x = 30 + k / 100 * (w2 - 34); if (k === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y); }
+    ctx2.stroke(); var xN = 30 + Math.min(S.Nu, 100) / 100 * (w2 - 34); ctx2.strokeStyle = "#f06292"; ctx2.beginPath(); ctx2.moveTo(xN, 0); ctx2.lineTo(xN, h2 - 18); ctx2.stroke();
+  }
+  // ---------- tab: sphere ----------
+  function invStereo(z) { var m = z.x * z.x + z.y * z.y; return [2 * z.x / (m + 1), 2 * z.y / (m + 1), (m - 1) / (m + 1)]; }
+  function proj3(p) { // rotate by yaw (around vertical x3) then pitch; orthographic
+    var cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
+    var x = cy * p[0] - sy * p[1], y = sy * p[0] + cy * p[1], z = p[2];
+    var y2 = cp * y - sp * z, z2 = sp * y + cp * z; var sc = W / 6.4;
+    return { x: W / 2 + sc * x, y: H / 2 - sc * z2, depth: y2 };
+  }
+  function poly3(pts, color, width, hideBack) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); var pen = false;
+    for (var k = 0; k < pts.length; k++) { var q = proj3(pts[k]); if (hideBack && q.depth > 0.02) { pen = false; continue; } if (!pen) { ctx.moveTo(q.x, q.y); pen = true; } else ctx.lineTo(q.x, q.y); }
+    ctx.stroke();
+  }
+  function drawSphere() {
+    var k, j, pts;
+    for (j = -4; j <= 4; j++) { pts = []; for (k = 0; k <= 40; k++) pts.push([-2.6 + 5.2 * k / 40, j * 0.65, 0]); poly3(pts, "#1c3550", 1, false); pts = []; for (k = 0; k <= 40; k++) pts.push([j * 0.65, -2.6 + 5.2 * k / 40, 0]); poly3(pts, "#1c3550", 1, false); }
+    var sc = W / 6.4; ctx.beginPath(); ctx.arc(W / 2, H / 2, sc, 0, 6.3); ctx.fillStyle = "rgba(40,90,140,0.25)"; ctx.fill(); ctx.strokeStyle = "#4a6a8a"; ctx.lineWidth = 1.2; ctx.stroke();
+    for (j = -2; j <= 2; j++) { var ph = j * Math.PI / 6; pts = []; for (k = 0; k <= 80; k++) { var th = 2 * Math.PI * k / 80; pts.push([Math.cos(ph) * Math.cos(th), Math.cos(ph) * Math.sin(th), Math.sin(ph)]); } poly3(pts, j === 0 ? "#9fd3ff" : "#2c5a80", j === 0 ? 1.8 : 1, true); }
+    for (j = 0; j < 6; j++) { var th2 = j * Math.PI / 6; pts = []; for (k = 0; k <= 80; k++) { var a = 2 * Math.PI * k / 80; pts.push([Math.cos(a) * Math.cos(th2), Math.cos(a) * Math.sin(th2), Math.sin(a)]); } poly3(pts, "#2c5a80", 1, true); }
+    // plane circle and its image
+    var plane = [], sph = [];
+    for (k = 0; k <= 240; k++) { var t = 2 * Math.PI * k / 240, z = C(S.c.x + S.cr * Math.cos(t), S.c.y + S.cr * Math.sin(t)); plane.push([z.x, z.y, 0]); sph.push(invStereo(z)); }
+    poly3(plane, "#ffb74d", 2, false); poly3(sph, "rgba(129,199,132,0.35)", 2, false); poly3(sph, "#81c784", 2.6, true);
+    // point z and ray from N
+    var P = invStereo(S.zp), Nn = [0, 0, 1], a1 = proj3(Nn), a2 = proj3([S.zp.x, S.zp.y, 0]), a3 = proj3(P);
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke(); ctx.setLineDash([]);
+    function d3(q, col, txt) { ctx.beginPath(); ctx.arc(q.x, q.y, 5.5, 0, 6.3); ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = col; ctx.font = "15px sans-serif"; ctx.fillText(txt, q.x + 8, q.y - 8); }
+    d3(a1, "#f06292", "N"); d3(a2, "#ffd54f", "z"); d3(a3, "#ffd54f", "P");
+    return P;
+  }
+  // ---------- tab: curves ----------
+  var CURVES = {
+    circle: { T: 2 * Math.PI, g: function (t) { return C(1.5 * Math.cos(t), 1.5 * Math.sin(t)); }, d: function (t) { return C(-1.5 * Math.sin(t), 1.5 * Math.cos(t)); } },
+    ellipse: { T: 2 * Math.PI, g: function (t) { return C(2 * Math.cos(t), Math.sin(t)); }, d: function (t) { return C(-2 * Math.sin(t), Math.cos(t)); } },
+    spiral: { T: 8 * Math.PI, g: function (t) { return mul(C(2.5), cexp(C(-0.1 * t, t))); }, d: function (t) { return mul(C(2.5), mul(C(-0.1, 1), cexp(C(-0.1 * t, t)))); } },
+    cardioid: { T: 2 * Math.PI, g: function (t) { var r = 1 + Math.cos(t); return C(r * Math.cos(t), r * Math.sin(t)); }, d: function (t) { return C(-Math.sin(t) - Math.sin(2 * t), Math.cos(t) + Math.cos(2 * t)); } },
+    cycloid: { T: 2 * Math.PI, g: function (t) { return C(t - Math.sin(t) - Math.PI, 1 - Math.cos(t)); }, d: function (t) { return C(1 - Math.cos(t), Math.sin(t)); } }
+  };
+  function arcLen(cu, t1) { var n = 400, h = t1 / n, s = 0; for (var k = 0; k <= n; k++) { var w = (k === 0 || k === n) ? 1 : (k % 2 ? 4 : 2); s += w * abs(cu.d(k * h)); } return s * h / 3; }
+  function drawCurves() {
+    axes(); var cu = CURVES[S.curve], k, n = 600;
+    ctx.strokeStyle = "rgba(79,195,247,0.35)"; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (k = 0; k <= n; k++) { var q = toPx(cu.g(cu.T * k / n)); if (k === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y); } ctx.stroke();
+    var t = S.t * cu.T / 10; ctx.strokeStyle = "#4fc3f7"; ctx.lineWidth = 2.6; ctx.beginPath();
+    for (k = 0; k <= n; k++) { var q2 = toPx(cu.g(t * k / n)); if (k === 0) ctx.moveTo(q2.x, q2.y); else ctx.lineTo(q2.x, q2.y); } ctx.stroke();
+    var p = cu.g(t), v = mul(C(0.5), cu.d(t)), a = toPx(p), b = toPx(add(p, v));
+    ctx.strokeStyle = "#f06292"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    var ang = Math.atan2(b.y - a.y, b.x - a.x); ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - 10 * Math.cos(ang - 0.4), b.y - 10 * Math.sin(ang - 0.4)); ctx.lineTo(b.x - 10 * Math.cos(ang + 0.4), b.y - 10 * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fillStyle = "#f06292"; ctx.fill();
+    dot(p, "#ffd54f", 7);
+    return { t: t, len: arcLen(cu, t), total: arcLen(cu, cu.T), d: cu.d(t) };
+  }
+
+  // ---------- controls ----------
+  function sel(id, label, opts, cur) { var h = '<div class="row"><label>' + label + '</label><select id="' + id + '">'; for (var k in opts) h += '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + opts[k] + "</option>"; return h + "</select></div>"; }
+  function rng(id, label, min, max, step, val) { return '<div class="row"><label>' + label + '</label><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"><span class="val" id="' + id + '_v">' + fmt(+val, 2) + "</span></div>"; }
+  function fnOpts() { var o = {}; for (var k in FUNCS) o[k] = "f(z) = " + FUNCS[k].s; return o; }
+  function buildControls() {
+    var h = "<h3>" + L.tabs[S.tab] + "</h3>";
+    if (S.tab === "sets") h += sel("set", L.set, L.sets, S.set);
+    else if (S.tab === "series") { var so = { geo: "Σ zⁿ", log: "Σ zⁿ/n", sq: "Σ zⁿ/n²", exp: "Σ zⁿ/n!" }; h += sel("series", L.series, so, S.series) + rng("N", L.terms, 1, 200, 1, S.N); }
+    else if (S.tab === "color") h += sel("fn", L.fn, fnOpts(), S.fn);
+    else if (S.tab === "grid") h += sel("fn", L.fn, fnOpts(), S.fn) + rng("gridn", L.gridn, 3, 17, 2, S.gridn) + rng("gridR", L.gridR, 0.5, 2.5, 0.1, S.gridR);
+    else if (S.tab === "uniform") h += rng("r", L.radius, 0.1, 0.99, 0.01, S.r) + rng("Nu", L.terms, 0, 100, 1, S.Nu);
+    else if (S.tab === "sphere") h += rng("cx", L.cx, -2, 2, 0.05, S.c.x) + rng("cy", L.cy, -2, 2, 0.05, S.c.y) + rng("cr", L.cr, 0.1, 2.5, 0.05, S.cr) + rng("zx", L.zx, -2.5, 2.5, 0.05, S.zp.x) + rng("zy", L.zy, -2.5, 2.5, 0.05, S.zp.y);
+    else if (S.tab === "curves") h += sel("curve", L.curve, L.curves, S.curve) + rng("t", L.param + " (× T/10)", 0, 10, 0.05, S.t);
+    document.getElementById("controls").innerHTML = h;
+    var c = document.getElementById("controls");
+    c.querySelectorAll("select").forEach(function (el) { el.addEventListener("change", function () { S[el.id] = el.value; setView(); redraw(); }); });
+    c.querySelectorAll("input[type=range]").forEach(function (el) { el.addEventListener("input", function () {
+      var v = +el.value; document.getElementById(el.id + "_v").textContent = fmt(v, 2);
+      if (el.id === "cx") S.c = C(v, S.c.y); else if (el.id === "cy") S.c = C(S.c.x, v); else if (el.id === "zx") S.zp = C(v, S.zp.y); else if (el.id === "zy") S.zp = C(S.zp.x, v); else S[el.id] = v;
+      redraw(); }); });
+  }
+  function yn(b) { return b ? '<span class="yes">' + L.yes + "</span>" : '<span class="no">' + L.no + "</span>"; }
+  function redraw() {
+    cv2.style.display = "none"; ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#0a1522"; ctx.fillRect(0, 0, W, H);
+    var r = "", hint = "";
+    if (S.tab === "sets") {
+      drawSets(); var st = SETS[S.set], inS = st.mem(S.z), d = st.dist(S.z);
+      r += "z = <b>" + cfmt(S.z, 2) + "</b><br>" + (inS ? L.inSet : L.notIn) + "<br>";
+      if (inS) r += (d > 0.015 ? L.interior + " <b>" + fmt(d, 3) + "</b>" : L.boundary) + "<br>";
+      r += L.isOpen + ": " + yn(st.open) + " · " + L.isConn + ": " + yn(st.conn) + " · " + L.isDom + ": " + yn(st.open && st.conn);
+      hint = L.setsHint;
+    } else if (S.tab === "series") {
+      var o = drawSeries(); r += "z = <b>" + cfmt(S.zs, 3) + "</b>, |z| = " + fmt(abs(S.zs), 3) + "<br>" + L.partial + " S<sub>" + S.N + "</sub> = <b>" + cfmt(o.last, 4) + "</b><br>";
+      if (o.lim) { r += L.limit + " = <b>" + cfmt(o.lim, 4) + "</b>"; if (S.series === "log" && Math.abs(abs(S.zs) - 1) < 0.01) r += "<br>" + L.condconv; } else r += '<span class="no">' + L.diverge + "</span>";
+      hint = L.seriesHint;
+    } else if (S.tab === "color" || S.tab === "grid") {
+      if (S.tab === "color") { drawColor(); hint = L.colorHint; } else { drawGrid(); hint = L.gridHint; }
+      r += "f(z) = <b>" + FUNCS[S.fn].s + "</b>";
+      if (S.hover) r += "<br>" + L.hover + " " + cfmt(S.hover, 2) + "<br>" + L.value + " " + cfmt(FUNCS[S.fn].f(S.hover), 3);
+    } else if (S.tab === "uniform") {
+      drawUniform(); var sup = Math.pow(S.r, S.Nu + 1) / (1 - S.r), need = Math.max(0, Math.ceil(Math.log(1e-3 * (1 - S.r)) / Math.log(S.r)) - 1);
+      r += "r = " + fmt(S.r, 2) + ", N = " + S.Nu + "<br>" + L.supErr + ": <b>" + sup.toExponential(2).replace(".", L.dec) + "</b><br>" + L.needTerms + ": <b>N ≥ " + need + "</b>";
+      hint = L.uniformHint;
+    } else if (S.tab === "sphere") {
+      var P = drawSphere(), m = S.zp.x * S.zp.x + S.zp.y * S.zp.y;
+      r += "z = <b>" + cfmt(S.zp, 2) + "</b><br>" + L.onSphere + ": (" + fmt(P[0], 3) + "; " + fmt(P[1], 3) + "; " + fmt(P[2], 3) + ")<br>" + L.chi0 + " = " + fmt(2 * Math.sqrt(m) / Math.sqrt(1 + m), 4) + " · " + L.chiInf + " = " + fmt(2 / Math.sqrt(1 + m), 4);
+      var through = Math.abs(abs(S.c) - S.cr) < 0.03; r += "<br>|c| − r = " + fmt(abs(S.c) - S.cr, 3) + (through ? " → 1/z: " + (LANG === "en" ? "a line" : "một đường thẳng") : "");
+      hint = L.sphereHint;
+    } else if (S.tab === "curves") {
+      var q = drawCurves(); r += "t = " + fmt(q.t, 3) + "<br>" + L.tangent + " = " + cfmt(q.d, 3) + "<br>" + L.length + ": <b>" + fmt(q.len, 4) + "</b><br>" + L.total + ": <b>" + fmt(q.total, 4) + "</b>";
+      hint = L.curvesHint;
+    }
+    document.getElementById("readout").innerHTML = r; document.getElementById("hint").textContent = hint;
+  }
+  function buildTabs() {
+    var t = document.getElementById("tabs"); t.innerHTML = "";
+    Object.keys(L.tabs).forEach(function (k) { var b = document.createElement("button"); b.className = "tab" + (S.tab === k ? " active" : ""); b.textContent = L.tabs[k]; b.addEventListener("click", function () { S.tab = k; S.hover = null; setView(); buildTabs(); buildControls(); redraw(); }); t.appendChild(b); });
+  }
+  // ---------- pointer ----------
+  var drag = null, last = null;
+  function evPos(e) { var rc = cv.getBoundingClientRect(); return { x: (e.clientX - rc.left) * W / rc.width, y: (e.clientY - rc.top) * H / rc.height }; }
+  cv.addEventListener("pointerdown", function (e) {
+    var p = evPos(e); last = p;
+    if (S.tab === "sphere") { drag = "rot"; cv.setPointerCapture(e.pointerId); return; }
+    var key = S.tab === "sets" ? "z" : (S.tab === "series" ? "zs" : null);
+    if (key) { var q = toPx(S[key]); if (Math.hypot(q.x - p.x, q.y - p.y) < 30) { drag = key; cv.setPointerCapture(e.pointerId); } else { S[key] = fromPx(p.x, p.y); redraw(); drag = key; cv.setPointerCapture(e.pointerId); } }
+  });
+  cv.addEventListener("pointermove", function (e) {
+    var p = evPos(e);
+    if (drag === "rot") { S.yaw += (p.x - last.x) * 0.01; S.pitch = Math.max(-1.4, Math.min(1.4, S.pitch + (p.y - last.y) * 0.01)); last = p; redraw(); return; }
+    if (drag) { S[drag] = fromPx(p.x, p.y); redraw(); return; }
+    if (S.tab === "color" || S.tab === "grid") { S.hover = fromPx(p.x, p.y); redraw(); }
+  });
+  function end() { drag = null; }
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  setView(); buildTabs(); buildControls(); redraw();
+})();
+</script>
+</body>
+</html>
