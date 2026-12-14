@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minh hoạ: công thức tích phân Cauchy và hệ quả</title>
+<style>
+  :root { --bg:#0d1b2a; --panel:#13283f; --line:#2c4a6b; --text:#e8f0f8; --muted:#9fb6cc; --a:#4fc3f7; --b:#ffb74d; --c:#81c784; --d:#f06292; --gold:#ffd54f; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:"Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size:14px; }
+  #app { max-width:1000px; margin:0 auto; padding:10px 12px 14px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .tab { flex:1 1 110px; padding:8px 8px; border:1px solid var(--line); background:var(--panel); color:var(--muted); border-radius:8px; cursor:pointer; font-size:13.5px; }
+  .tab.active { background:#1d4466; color:#fff; border-color:var(--a); }
+  .layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(250px,1fr); gap:12px; }
+  @media (max-width:720px) { .layout { grid-template-columns:1fr; } }
+  canvas#cv { width:100%; height:auto; aspect-ratio:1/1; max-height:540px; background:#0a1522; border:1px solid var(--line); border-radius:10px; touch-action:none; display:block; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .panel h3 { margin:0 0 8px; font-size:15px; color:var(--a); }
+  .row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  .row label { color:var(--muted); min-width:90px; }
+  select { padding:4px 6px; border:1px solid var(--line); background:#0a1522; color:var(--text); border-radius:6px; max-width:100%; }
+  input[type=range] { flex:1 1 120px; accent-color:var(--a); }
+  button.act { padding:5px 10px; border:1px solid var(--line); background:#1d4466; color:#fff; border-radius:6px; cursor:pointer; }
+  .val { min-width:46px; text-align:right; font-variant-numeric:tabular-nums; }
+  .readout { font-family:"Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size:15px; line-height:1.7; }
+  .readout b { color:var(--gold); font-weight:600; }
+  .readout table { border-collapse:collapse; font-size:13.5px; }
+  .readout td { padding:1px 6px; text-align:right; font-variant-numeric:tabular-nums; }
+  .hint { color:var(--muted); font-size:12.5px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="tabs" id="tabs"></div>
+  <div class="layout">
+    <canvas id="cv" width="640" height="640"></canvas>
+    <div>
+      <div class="panel" id="controls"></div>
+      <div class="panel" style="margin-top:10px"><div class="readout" id="readout"></div><div class="hint" id="hint"></div></div>
+    </div>
+  </div>
+</div>
+<script>
+
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var LANG = params.get("lang") === "en" ? "en" : "vi";
+  document.documentElement.lang = LANG;
+  var TXT = {
+    vi: {
+      title: "Minh hoạ: công thức tích phân Cauchy và hệ quả",
+      tabs: { formula: "Công thức Cauchy", taylor: "Chuỗi Taylor", estimate: "Ước lượng Cauchy", zeros: "Không điểm", maxmod: "Mô-đun cực đại" },
+      fn: "Hàm f", play: "Chạy / dừng", rad: "Bán kính r", prog: "Tiến độ", order: "Bậc N", center: "Tâm a", nder: "Cấp đạo hàm n", Rr: "Bán kính R", zoom: "Thu phóng", bpos: "Vị trí b",
+      ffns: { exp: "eᶻ", sq: "z²", cos: "cos z", rat: "1/(z − 1,5)" },
+      tfns: { rat: "1/(1 + z²)", tan: "tan z", log: "Log(1 + z)", fib: "1/(1 − z − z²)", exp: "eᶻ" },
+      efns: { exp: "eᶻ", sin: "sin z", poly: "z³ − 2z + 2" },
+      zfns: { sinz: "sin z − z", poly: "z³ − 2z + 2", z2: "z²(z − 1)", ex2: "(eᶻ − 1)²", cosz: "1 − cos z", sinv: "sin(1/z)" },
+      mfns: { exp: "eᶻ trên đĩa", sq: "z² − 1 trên đĩa", z2z: "z² + 2z trên đĩa", sin: "sin z trên hình vuông [0, 2π]²", inv: "1/(z − b) trên đĩa" },
+      z0: "Điểm z₀", wind: "n(C, z₀)", partial: "Tổng cộng dồn", full: "(1/2πi)∮ f(w)/(w − z₀) dw", fz0: "f(z₀)", nf: "n(C, z₀)·f(z₀)", notholo: "f không chỉnh hình trên đĩa đóng (điểm kỳ dị 1,5 nằm trong): công thức không áp dụng", onc: "z₀ nằm trên đường tròn",
+      fHint: "Điểm sáng w chạy quanh C(0, r); khung nhỏ góc phải vẽ tổng cộng dồn (1/2πi)∫ f(w)/(w − z₀) dw tới thời điểm hiện tại. Khi z₀ ở trong đường tròn, đường cong kết thúc tại f(z₀) (sao vàng); kéo z₀ ra ngoài thì nó quay về 0. Kéo z₀ trên hình.",
+      Rlab: "Bán kính hội tụ R", sing: "Điểm kỳ dị gần nhất", coef: "Hệ số cₙ (tích phân Cauchy rời rạc)", root: "|c_N|^(−1/N)", err1: "Sai số tại a + R/2", err2: "Sai số tại a + 0,95R", err3: "Sai số tại a + 1,1R",
+      tHint: "Màu cho biết log₁₀|f − S_N|: lam sáng là sai số nhỏ hơn 10⁻⁸, đỏ là sai số lớn hơn 1. Đường tròn trắng có bán kính bằng khoảng cách từ a tới điểm kỳ dị gần nhất (chấm đỏ). Tăng N: vùng sai số nhỏ lấp dần đĩa nhưng không vượt ra ngoài. Kéo tâm a trên hình.",
+      exact: "|f⁽ⁿ⁾(a)| (chính xác)", MR: "M(R) = max |f| trên C(a, R)", bound: "Cận n!·M(R)/Rⁿ", best: "R cho cận nhỏ nhất (trên lưới)", bestv: "Cận nhỏ nhất",
+      eHint: "Nửa trên: đường tròn C(a, R) và điểm đạt M(R). Nửa dưới: đồ thị log₁₀ của cận n!·M(R)/Rⁿ theo R (đường lam), vạch ngang vàng là log₁₀|f⁽ⁿ⁾(a)|. Cận luôn nằm trên vạch vàng và không tiến về 0 khi R → ∞, vì f không bị chặn (Liouville). Kéo a trên nửa trên.",
+      picked: "Điểm chọn p", turns: "Số vòng màu quanh p (bán kính nhỏ)", known: "Không điểm trong khung (cấp)", none: "không có",
+      zHint: "Màu là arg f: đỏ = 0, vàng = π/3, lục = 2π/3, lam ngọc = π, lam = 4π/3, tím = 5π/3; các vòng sáng tối là đường mức của log|f|. Quanh không điểm cấp m, các màu quay đúng m vòng. Bấm vào hình để chọn điểm p và đếm số vòng.",
+      mx: "max |f| trên lưới", at: "đạt tại", onb: "trên biên", inside: "bên trong", maxin: "max |f| tại các điểm trong", note: "b nằm trong đĩa: f không chỉnh hình trên đĩa, cực đại có thể ở bên trong",
+      mHint: "Mặt cong là đồ thị của |f| (chiều cao được chuẩn hoá), tô màu từ lam ngọc ở thấp tới kem ở cao. Kéo trên hình để xoay. Chấm vàng là điểm lưới có |f| lớn nhất, luôn nằm trên viền khi f chỉnh hình. Với 1/(z − b), đưa b vào trong đĩa (|b| < 1) để thấy một đỉnh mọc lên bên trong.",
+      dec: ","
+    },
+    en: {
+      title: "Interactive: Cauchy's integral formula and its consequences",
+      tabs: { formula: "Cauchy formula", taylor: "Taylor series", estimate: "Cauchy estimate", zeros: "Zeros", maxmod: "Maximum modulus" },
+      fn: "Function f", play: "Play / pause", rad: "Radius r", prog: "Progress", order: "Degree N", center: "Centre a", nder: "Derivative order n", Rr: "Radius R", zoom: "Zoom", bpos: "Position of b",
+      ffns: { exp: "eᶻ", sq: "z²", cos: "cos z", rat: "1/(z − 1.5)" },
+      tfns: { rat: "1/(1 + z²)", tan: "tan z", log: "Log(1 + z)", fib: "1/(1 − z − z²)", exp: "eᶻ" },
+      efns: { exp: "eᶻ", sin: "sin z", poly: "z³ − 2z + 2" },
+      zfns: { sinz: "sin z − z", poly: "z³ − 2z + 2", z2: "z²(z − 1)", ex2: "(eᶻ − 1)²", cosz: "1 − cos z", sinv: "sin(1/z)" },
+      mfns: { exp: "eᶻ on the disc", sq: "z² − 1 on the disc", z2z: "z² + 2z on the disc", sin: "sin z on the square [0, 2π]²", inv: "1/(z − b) on the disc" },
+      z0: "Point z₀", wind: "n(C, z₀)", partial: "Running sum", full: "(1/2πi)∮ f(w)/(w − z₀) dw", fz0: "f(z₀)", nf: "n(C, z₀)·f(z₀)", notholo: "f is not holomorphic on the closed disc (the singular point 1.5 is inside): the formula does not apply", onc: "z₀ lies on the circle",
+      fHint: "The bright point w runs around C(0, r); the small frame in the corner draws the running sum (1/2πi)∫ f(w)/(w − z₀) dw up to the current moment. When z₀ is inside the circle the curve ends at f(z₀) (gold star); drag z₀ outside and it returns to 0. Drag z₀ on the picture.",
+      Rlab: "Radius of convergence R", sing: "Nearest singular point", coef: "Coefficients cₙ (discrete Cauchy integral)", root: "|c_N|^(−1/N)", err1: "Error at a + R/2", err2: "Error at a + 0.95R", err3: "Error at a + 1.1R",
+      tHint: "The colour shows log₁₀|f − S_N|: bright blue means error below 10⁻⁸, red means error above 1. The white circle has radius equal to the distance from a to the nearest singular point (red dot). Increase N: the small-error region fills the disc but never goes beyond it. Drag the centre a on the picture.",
+      exact: "|f⁽ⁿ⁾(a)| (exact)", MR: "M(R) = max |f| on C(a, R)", bound: "Bound n!·M(R)/Rⁿ", best: "R giving the smallest bound (on the grid)", bestv: "Smallest bound",
+      eHint: "Top half: the circle C(a, R) and the point where M(R) is attained. Bottom half: log₁₀ of the bound n!·M(R)/Rⁿ as a function of R (blue curve); the gold horizontal line is log₁₀|f⁽ⁿ⁾(a)|. The bound always stays above the gold line and does not tend to 0 as R → ∞, because f is unbounded (Liouville). Drag a in the top half.",
+      picked: "Chosen point p", turns: "Colour turns around p (small radius)", known: "Zeros in the frame (order)", none: "none",
+      zHint: "The colour is arg f: red = 0, yellow = π/3, green = 2π/3, cyan = π, blue = 4π/3, magenta = 5π/3; the light and dark rings are level lines of log|f|. Around a zero of order m the colours turn exactly m times. Click the picture to choose a point p and count the turns.",
+      mx: "max |f| on the grid", at: "attained at", onb: "on the boundary", inside: "inside", maxin: "max |f| at interior points", note: "b lies inside the disc: f is not holomorphic on the disc, so the maximum can be inside",
+      mHint: "The surface is the graph of |f| (height normalised), coloured from teal at low values to cream at high values. Drag on the picture to rotate. The gold dot is the grid point with the largest |f|; it always lies on the rim when f is holomorphic. For 1/(z − b), move b inside the disc (|b| < 1) to see a peak rise in the interior.",
+      dec: "."
+    }
+  };
+  var L = TXT[LANG];
+  document.title = L.title;
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  var PI = Math.PI;
+  var S = { tab: "formula", ffn: "exp", rad: 1.2, prog: 1, z0: { x: 0.4, y: 0.3 }, tfn: "rat", tN: 8, ta: { x: 0, y: 0 }, efn: "exp", nder: 3, Rr: 3, ea: { x: 0, y: 0 }, zfn: "sinz", zoom: 0, zp: { x: 0, y: 0 }, mfn: "exp", bpos: 1.5, az: 0.7, el: 0.55 };
+  var t0 = params.get("tab"); if (t0 && L.tabs[t0]) S.tab = t0;
+  var timer = null;
+  function stopTimer() { if (timer !== null) { clearInterval(timer); timer = null; } }
+  // ---------- helpers (as in chapter04/contour.html) ----------
+  function fmt(x, d) { if (!isFinite(x)) return "—"; var s = x.toFixed(d); if (s.indexOf("-0") === 0 && parseFloat(s) === 0) s = s.slice(1); return s.replace(".", L.dec); }
+  function cfmt(z, d) { return fmt(z.x, d) + (z.y < 0 ? " − " : " + ") + fmt(Math.abs(z.y), d) + "i"; }
+  function efmt(x) { if (!isFinite(x)) return "—"; if (x !== 0 && Math.abs(x) < 1e-3) return x.toExponential(2).replace(".", L.dec); return fmt(x, 4); }
+  // ---------- complex arithmetic ----------
+  function C(x, y) { return { x: x, y: y }; }
+  function abs(z) { return Math.hypot(z.x, z.y); }
+  function add(a, b) { return C(a.x + b.x, a.y + b.y); }
+  function sub(a, b) { return C(a.x - b.x, a.y - b.y); }
+  function mul(a, b) { return C(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+  function div(a, b) { var d = b.x * b.x + b.y * b.y; return C((a.x * b.x + a.y * b.y) / d, (a.y * b.x - a.x * b.y) / d); }
+  function sc(a, s) { return C(a.x * s, a.y * s); }
+  function cexp(z) { var e = Math.exp(z.x); return C(e * Math.cos(z.y), e * Math.sin(z.y)); }
+  function conj(z) { return C(z.x, -z.y); }
+  var ONE = C(1, 0);
+  // ---------- drawing helpers ----------
+  function panel(x0, y0, w, h, cx, cy, hw) { return { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, sc: w / (2 * hw), hw: hw }; }
+  function P(pn, z) { return { x: pn.x0 + pn.w / 2 + (z.x - pn.cx) * pn.sc, y: pn.y0 + pn.h / 2 - (z.y - pn.cy) * pn.sc }; }
+  function Pinv(pn, px, py) { return { x: pn.cx + (px - pn.x0 - pn.w / 2) / pn.sc, y: pn.cy - (py - pn.y0 - pn.h / 2) / pn.sc }; }
+  var FULL = panel(0, 0, W, H, 0, 0, 3);
+  function axes(pn) {
+    ctx.strokeStyle = "rgba(159,182,204,0.18)"; ctx.lineWidth = 1; ctx.setLineDash([]);
+    for (var k = Math.ceil(pn.cx - pn.hw); k <= pn.cx + pn.hw; k++) { var p = P(pn, C(k, 0)); ctx.beginPath(); ctx.moveTo(p.x, pn.y0); ctx.lineTo(p.x, pn.y0 + pn.h); ctx.stroke(); }
+    for (k = Math.ceil(pn.cy - pn.hw); k <= pn.cy + pn.hw; k++) { var q = P(pn, C(0, k)); ctx.beginPath(); ctx.moveTo(pn.x0, q.y); ctx.lineTo(pn.x0 + pn.w, q.y); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(159,182,204,0.55)"; var o = P(pn, C(0, 0));
+    ctx.beginPath(); ctx.moveTo(pn.x0, o.y); ctx.lineTo(pn.x0 + pn.w, o.y); ctx.moveTo(o.x, pn.y0); ctx.lineTo(o.x, pn.y0 + pn.h); ctx.stroke();
+  }
+  function poly(pn, pts, color, width, dash, close) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.beginPath();
+    pts.forEach(function (z, i) { var p = P(pn, z); if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
+    if (close) ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+  }
+  function dot(pn, z, color, r) { var p = P(pn, z); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p.x, p.y, r || 5, 0, 2 * PI); ctx.fill(); }
+  function label(pn, z, s, color) { var p = P(pn, z); ctx.fillStyle = color || "#e8f0f8"; ctx.font = "15px sans-serif"; ctx.fillText(s, p.x + 7, p.y - 7); }
+  function arrowHead(pn, z, dir, color) {
+    var p = P(pn, z), a = Math.atan2(-dir.y, dir.x);
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(p.x + 11 * Math.cos(a), p.y + 11 * Math.sin(a));
+    ctx.lineTo(p.x + 7 * Math.cos(a + 2.5), p.y + 7 * Math.sin(a + 2.5)); ctx.lineTo(p.x + 7 * Math.cos(a - 2.5), p.y + 7 * Math.sin(a - 2.5)); ctx.closePath(); ctx.fill();
+  }
+  function frame() { ctx.fillStyle = "#0a1522"; ctx.fillRect(0, 0, W, H); }
+
+  function lg(z) { return C(Math.log(abs(z)), Math.atan2(z.y, z.x)); }
+  function csin(z) { return C(Math.sin(z.x) * Math.cosh(z.y), Math.cos(z.x) * Math.sinh(z.y)); }
+  function ccos(z) { return C(Math.cos(z.x) * Math.cosh(z.y), -Math.sin(z.x) * Math.sinh(z.y)); }
+  function hsl(h, s, l) {
+    h = ((h % 1) + 1) % 1; var a = s * Math.min(l, 1 - l);
+    function f(n) { var k = (n + h * 12) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }
+    return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
+  }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function star(p, r, color) { ctx.fillStyle = color; ctx.beginPath(); for (var k = 0; k < 10; k++) { var rr = k % 2 ? r * 0.45 : r, an = -PI / 2 + k * PI / 5; var x = p.x + rr * Math.cos(an), y = p.y + rr * Math.sin(an); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.closePath(); ctx.fill(); }
+  // ---------- tab: formula ----------
+  var FF = { exp: cexp, sq: function (z) { return mul(z, z); }, cos: ccos, rat: function (z) { return div(ONE, sub(z, C(1.5, 0))); } };
+  var NF = 720;
+  function formulaData() {
+    var f = FF[S.ffn], r = S.rad, z0 = S.z0, path = [C(0, 0)], s = C(0, 0), h = 2 * PI / NF, minr = Infinity;
+    for (var k = 0; k < NF; k++) {
+      var th = (k + 0.5) * h, w = C(r * Math.cos(th), r * Math.sin(th)), dw = C(-r * Math.sin(th) * h, r * Math.cos(th) * h);
+      minr = Math.min(minr, abs(sub(w, z0)));
+      s = add(s, div(mul(f(w), dw), mul(sub(w, z0), C(0, 2 * PI))));
+      path.push(s);
+    }
+    var inside = abs(z0) < r;
+    return { path: path, val: s, inside: inside, on: minr < 1e-3 || Math.abs(abs(z0) - r) < 2e-3, f0: f(z0), bad: S.ffn === "rat" && r >= 1.5 };
+  }
+  function drawFormula() {
+    frame(); axes(FULL);
+    var d = formulaData(), r = S.rad, kk = Math.round(S.prog * NF);
+    var circ = []; for (var k = 0; k <= 200; k++) circ.push(C(r * Math.cos(2 * PI * k / 200), r * Math.sin(2 * PI * k / 200)));
+    poly(FULL, circ, "rgba(79,195,247,0.35)", 2);
+    var arc = []; for (k = 0; k <= kk; k += 2) arc.push(C(r * Math.cos(2 * PI * k / NF), r * Math.sin(2 * PI * k / NF)));
+    if (arc.length > 1) poly(FULL, arc, "#4fc3f7", 3.5);
+    var th = 2 * PI * kk / NF, w = C(r * Math.cos(th), r * Math.sin(th));
+    poly(FULL, [S.z0, w], "rgba(255,213,79,0.6)", 1.5, [5, 4]);
+    for (var g = 4; g >= 1; g--) dot(FULL, w, "rgba(255,240,180," + (0.12 * g) + ")", 4 + 3 * g);
+    dot(FULL, w, "#fff8e1", 4);
+    if (S.ffn === "rat") { dot(FULL, C(1.5, 0), "#f06292", 6); label(FULL, C(1.5, 0), "1,5".replace(",", L.dec), "#f06292"); }
+    dot(FULL, S.z0, "#ffffff", 6); label(FULL, S.z0, "z₀");
+    // inset: running sum
+    var bx = W - 220, by = 10, bw = 210;
+    ctx.fillStyle = "rgba(10,21,34,0.92)"; ctx.fillRect(bx, by, bw, bw); ctx.strokeStyle = "#2c4a6b"; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, bw);
+    var pts = d.path.slice(0, kk + 1), tgt = d.inside && !d.bad ? d.f0 : C(0, 0), ext = Math.max(abs(tgt), 0.5);
+    for (k = 0; k < d.path.length; k += 6) ext = Math.max(ext, abs(d.path[k]));
+    var pn = panel(bx, by, bw, bw, 0, 0, ext * 1.15);
+    ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bw); ctx.clip();
+    axes(pn);
+    if (pts.length > 1) poly(pn, pts, "#ffd54f", 2);
+    star(P(pn, tgt), 8, "#ffd54f");
+    dot(pn, pts[pts.length - 1], "#fff8e1", 3.5);
+    ctx.restore();
+    ctx.fillStyle = "#9fb6cc"; ctx.font = "13px sans-serif"; ctx.fillText(L.partial, bx + 8, by + bw - 8);
+    return { d: d, partial: pts[pts.length - 1] };
+  }
+  // ---------- tab: taylor ----------
+  var TF = {
+    rat: { f: function (z) { return div(ONE, add(ONE, mul(z, z))); }, sing: function () { return [C(0, 1), C(0, -1)]; } },
+    tan: { f: function (z) { return div(csin(z), ccos(z)); }, sing: function () { var s = []; for (var k = -3; k <= 2; k++) s.push(C(PI / 2 + k * PI, 0)); return s; } },
+    log: { f: null, sing: function () { return [C(-1, 0)]; } },
+    fib: { f: function (z) { return div(ONE, sub(sub(ONE, z), mul(z, z))); }, sing: function () { return [C((Math.sqrt(5) - 1) / 2, 0), C(-(Math.sqrt(5) + 1) / 2, 0)]; } },
+    exp: { f: cexp, sing: function () { return []; } }
+  };
+  function tfun(z) {
+    if (S.tfn === "log") { var a1 = add(ONE, S.ta); return add(lg(a1), lg(div(add(ONE, z), a1))); }
+    return TF[S.tfn].f(z);
+  }
+  var TC = { key: "", c: [], R: 0, sg: null };
+  function taylorCoefs() {
+    var key = S.tfn + "|" + S.ta.x + "|" + S.ta.y;
+    if (TC.key === key) return TC;
+    var sg = TF[S.tfn].sing(), R = Infinity, near = null;
+    sg.forEach(function (s) { var d = abs(sub(s, S.ta)); if (d < R) { R = d; near = s; } });
+    var rho = isFinite(R) ? 0.75 * R : 2.5, M = 256, c = [];
+    var vals = [];
+    for (var k = 0; k < M; k++) { var th = 2 * PI * k / M; vals.push(tfun(add(S.ta, C(rho * Math.cos(th), rho * Math.sin(th))))); }
+    for (var n = 0; n <= 40; n++) {
+      var s = C(0, 0);
+      for (k = 0; k < M; k++) { var an = -2 * PI * k * n / M; s = add(s, mul(vals[k], C(Math.cos(an), Math.sin(an)))); }
+      c.push(sc(s, 1 / (M * Math.pow(rho, n))));
+    }
+    TC = { key: key, c: c, R: R, sg: near };
+    return TC;
+  }
+  function tsum(z, N) { var tc = taylorCoefs(), u = sub(z, S.ta), s = C(0, 0); for (var n = N; n >= 0; n--) s = add(mul(s, u), tc.c[n]); return s; }
+  var TPN = panel(0, 0, W, H, 0, 0, 3);
+  function drawTaylor() {
+    frame();
+    var tc = taylorCoefs(), N = Math.round(S.tN), G = 128, cell = W / G;
+    var img = ctx.createImageData(G, G);
+    for (var j = 0; j < G; j++) for (var i = 0; i < G; i++) {
+      var z = Pinv(TPN, (i + 0.5) * cell, (j + 0.5) * cell), e = abs(sub(tfun(z), tsum(z, N)));
+      var t = isFinite(e) ? clamp((Math.log(e + 1e-300) / Math.LN10 + 8) / 8, 0, 1) : 1;
+      var col = t < 0.5 ? [Math.round(40 + 60 * t), Math.round(200 - 120 * t), Math.round(255 - 140 * t)] : [Math.round(100 + 80 * (t - 0.5)), Math.round(140 - 220 * (t - 0.5)), Math.round(185 - 280 * (t - 0.5))];
+      var p = 4 * (j * G + i); img.data[p] = clamp(col[0], 0, 255); img.data[p + 1] = clamp(col[1], 0, 255); img.data[p + 2] = clamp(col[2], 0, 255); img.data[p + 3] = 255;
+    }
+    var off = document.createElement("canvas"); off.width = G; off.height = G; var octx = off.getContext("2d");
+    if (octx && octx.putImageData) octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; if (ctx.drawImage) ctx.drawImage(off, 0, 0, W, H);
+    axes(TPN);
+    if (S.tfn === "log") poly(TPN, [C(-1, 0), C(-3, 0)], "#f06292", 3, [6, 4]);
+    TF[S.tfn].sing().forEach(function (s) { dot(TPN, s, "#f06292", 6); });
+    if (isFinite(tc.R)) { var circ = []; for (var k = 0; k <= 200; k++) circ.push(add(S.ta, C(tc.R * Math.cos(2 * PI * k / 200), tc.R * Math.sin(2 * PI * k / 200)))); poly(TPN, circ, "#ffffff", 2); }
+    dot(TPN, S.ta, "#ffd54f", 6); label(TPN, S.ta, "a", "#ffd54f");
+    return tc;
+  }
+  // ---------- tab: estimate ----------
+  var EF = {
+    exp: { f: cexp, d: function (n, a) { return abs(cexp(a)); } },
+    sin: { f: csin, d: function (n, a) { var k = n % 4; return abs(k === 0 ? csin(a) : k === 1 ? ccos(a) : k === 2 ? csin(a) : ccos(a)); } },
+    poly: { f: function (z) { return add(sub(mul(mul(z, z), z), sc(z, 2)), C(2, 0)); }, d: function (n, a) { if (n === 1) return abs(sub(sc(mul(a, a), 3), C(2, 0))); if (n === 2) return abs(sc(a, 6)); if (n === 3) return 6; return 0; } }
+  };
+  function fact(n) { var p = 1; for (var k = 2; k <= n; k++) p *= k; return p; }
+  function Mof(R) { var f = EF[S.efn].f, m = 0, at = S.ea; for (var k = 0; k < 360; k++) { var th = 2 * PI * k / 360, w = add(S.ea, C(R * Math.cos(th), R * Math.sin(th))), v = abs(f(w)); if (v > m) { m = v; at = w; } } return { m: m, at: at }; }
+  var EPN = panel(0, 0, W, H / 2, 0, 0, 7);
+  function drawEstimate() {
+    frame();
+    var n = Math.round(S.nder), R = S.Rr, mr = Mof(R), ex = EF[S.efn].d(n, S.ea);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H / 2); ctx.clip();
+    axes(EPN);
+    var circ = []; for (var k = 0; k <= 200; k++) circ.push(add(S.ea, C(R * Math.cos(2 * PI * k / 200), R * Math.sin(2 * PI * k / 200))));
+    poly(EPN, circ, "#4fc3f7", 2.5);
+    dot(EPN, mr.at, "#ffd54f", 6); label(EPN, mr.at, "M(R)", "#ffd54f");
+    dot(EPN, S.ea, "#ffffff", 5); label(EPN, S.ea, "a");
+    ctx.restore();
+    ctx.strokeStyle = "#2c4a6b"; ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+    // graph of log10 bound vs R in [0.2, 12]
+    var x0 = 50, x1 = W - 20, y0 = H / 2 + 20, y1 = H - 40, Rs = [], Bs = [], best = { R: 0, v: Infinity };
+    for (k = 0; k <= 240; k++) { var rr = 0.2 + (12 - 0.2) * k / 240, b = fact(n) * Mof(rr).m / Math.pow(rr, n); Rs.push(rr); Bs.push(b); if (b < best.v) best = { R: rr, v: b }; }
+    var lo = Infinity, hi = -Infinity; Bs.forEach(function (b) { var l = Math.log(b) / Math.LN10; if (isFinite(l)) { lo = Math.min(lo, l); hi = Math.max(hi, l); } });
+    var le = ex > 0 ? Math.log(ex) / Math.LN10 : lo - 1; lo = Math.min(lo, le) - 0.5; hi = Math.min(Math.max(hi, le + 1), lo + 14);
+    function gx(r) { return x0 + (r - 0.2) / (12 - 0.2) * (x1 - x0); }
+    function gy(l) { return y1 - (l - lo) / (hi - lo) * (y1 - y0); }
+    ctx.strokeStyle = "rgba(159,182,204,0.4)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.fillStyle = "#9fb6cc"; ctx.font = "12px sans-serif";
+    for (var tk = Math.ceil(lo); tk <= hi; tk++) { ctx.fillText("10^" + tk, 6, gy(tk) + 4); }
+    for (tk = 2; tk <= 12; tk += 2) ctx.fillText(String(tk), gx(tk) - 4, y1 + 16);
+    ctx.fillText("R", x1 - 8, y1 + 30);
+    ctx.strokeStyle = "#4fc3f7"; ctx.lineWidth = 2.5; ctx.beginPath();
+    Rs.forEach(function (r, i) { var y = gy(clamp(Math.log(Bs[i]) / Math.LN10, lo, hi)); if (i) ctx.lineTo(gx(r), y); else ctx.moveTo(gx(r), y); }); ctx.stroke();
+    if (ex > 0) { ctx.strokeStyle = "#ffd54f"; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(x0, gy(le)); ctx.lineTo(x1, gy(le)); ctx.stroke(); ctx.setLineDash([]); }
+    var bnow = fact(n) * mr.m / Math.pow(R, n);
+    ctx.fillStyle = "#f06292"; ctx.beginPath(); ctx.arc(gx(R), gy(clamp(Math.log(bnow) / Math.LN10, lo, hi)), 6, 0, 2 * PI); ctx.fill();
+    return { n: n, R: R, M: mr.m, ex: ex, bnow: bnow, best: best };
+  }
+  // ---------- tab: zeros ----------
+  var ZF = {
+    sinz: { f: function (z) { return sub(csin(z), z); }, zs: [[C(0, 0), 3]] },
+    poly: { f: EF.poly.f, zs: [[C(-1.76929, 0), 1], [C(0.88465, 0.58974), 1], [C(0.88465, -0.58974), 1]] },
+    z2: { f: function (z) { return mul(mul(z, z), sub(z, ONE)); }, zs: [[C(0, 0), 2], [C(1, 0), 1]] },
+    ex2: { f: function (z) { var u = sub(cexp(z), ONE); return mul(u, u); }, zs: [[C(0, 0), 2], [C(0, 2 * PI), 2], [C(0, -2 * PI), 2]] },
+    cosz: { f: function (z) { return sub(ONE, ccos(z)); }, zs: [[C(0, 0), 2], [C(2 * PI, 0), 2], [C(-2 * PI, 0), 2]] },
+    sinv: { f: function (z) { return csin(div(ONE, z)); }, zs: null }
+  };
+  function zview() { var hw = 3 * Math.pow(10, -2 * S.zoom); return panel(0, 0, W, H, S.zfn === "sinv" ? 0 : 0, 0, hw); }
+  function zeroList(pn) {
+    var out = [];
+    if (S.zfn === "sinv") { for (var k = 1; k < 2000 && out.length < 6; k++) { var x = 1 / (k * PI); if (x < pn.hw) { out.push([C(x, 0), 1]); out.push([C(-x, 0), 1]); } } return out; }
+    ZF[S.zfn].zs.forEach(function (q) { if (Math.abs(q[0].x - pn.cx) < pn.hw && Math.abs(q[0].y - pn.cy) < pn.hw) out.push(q); });
+    return out;
+  }
+  function turnsAround(p, rho) {
+    var f = ZF[S.zfn].f, N = 720, tot = 0, prev = null;
+    for (var k = 0; k <= N; k++) { var th = 2 * PI * k / N, v = f(add(p, C(rho * Math.cos(th), rho * Math.sin(th)))); if (!isFinite(v.x) || !isFinite(v.y) || abs(v) === 0) return null; var a = Math.atan2(v.y, v.x); if (prev !== null) { var d = a - prev; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; tot += d; } prev = a; }
+    return Math.round(tot / (2 * PI));
+  }
+  function drawZeros() {
+    frame();
+    var pn = zview(), f = ZF[S.zfn].f, G = 160, cell = W / G, img = ctx.createImageData(G, G);
+    for (var j = 0; j < G; j++) for (var i = 0; i < G; i++) {
+      var z = Pinv(pn, (i + 0.5) * cell, (j + 0.5) * cell), v = f(z), m = abs(v), col;
+      if (!isFinite(m) || !isFinite(v.x)) col = [255, 255, 255];
+      else { var hue = Math.atan2(v.y, v.x) / (2 * PI), lm = Math.log(m + 1e-300) / Math.LN2, fr = lm - Math.floor(lm); col = hsl(hue, 0.9, 0.38 + 0.2 * fr); }
+      var p = 4 * (j * G + i); img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255;
+    }
+    var off = document.createElement("canvas"); off.width = G; off.height = G; var octx = off.getContext("2d");
+    if (octx && octx.putImageData) octx.putImageData(img, 0, 0);
+    if (ctx.drawImage) ctx.drawImage(off, 0, 0, W, H);
+    var zl = zeroList(pn);
+    zl.forEach(function (q) { var pp = P(pn, q[0]); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pp.x, pp.y, 7, 0, 2 * PI); ctx.stroke(); });
+    var rho = pn.hw / 25;
+    var cc = []; for (var k = 0; k <= 60; k++) cc.push(add(S.zp, C(rho * Math.cos(2 * PI * k / 60), rho * Math.sin(2 * PI * k / 60))));
+    poly(pn, cc, "#ffffff", 2); dot(pn, S.zp, "#ffffff", 3); label(pn, S.zp, "p");
+    return { pn: pn, zl: zl, turns: turnsAround(S.zp, rho) };
+  }
+  // ---------- tab: maxmod ----------
+  var MF = {
+    exp: { f: cexp, dom: "disc" }, sq: { f: function (z) { return sub(mul(z, z), ONE); }, dom: "disc" },
+    z2z: { f: function (z) { return add(mul(z, z), sc(z, 2)); }, dom: "disc" },
+    sin: { f: csin, dom: "square" },
+    inv: { f: function (z) { return div(ONE, sub(z, C(S.bpos, 0))); }, dom: "disc" }
+  };
+  function mgrid() {
+    var m = MF[S.mfn], nr = 26, nt = 72, pts = [], i, j;
+    for (i = 0; i <= nr; i++) { var row = []; for (j = 0; j <= (m.dom === "disc" ? nt : nr); j++) {
+      var z, u, v;
+      if (m.dom === "disc") { var rr = i / nr, th = 2 * PI * j / nt; z = C(rr * Math.cos(th), rr * Math.sin(th)); u = z.x; v = z.y; }
+      else { z = C(2 * PI * j / nr, 2 * PI * i / nr); u = z.x / PI - 1; v = z.y / PI - 1; }
+      var a = abs(m.f(z)); row.push({ z: z, u: u, v: v, a: isFinite(a) ? a : 1e9, bd: m.dom === "disc" ? i === nr : (i === 0 || i === nr || j === 0 || j === nr) });
+    } pts.push(row); }
+    return pts;
+  }
+  function proj(u, v, h) {
+    var ca = Math.cos(S.az), sa = Math.sin(S.az), ce = Math.cos(S.el), se = Math.sin(S.el);
+    var x = u * ca - v * sa, y = u * sa + v * ca;
+    var X = x, Y = y * se + h * ce, Z = y * ce - h * se;
+    return { x: W / 2 + X * 210, y: H * 0.62 - Y * 210, z: Z };
+  }
+  function drawMaxmod() {
+    frame();
+    var g = mgrid(), best = null, bestIn = null, mx = 0, i, j;
+    g.forEach(function (row) { row.forEach(function (q) { if (!best || q.a > best.a) best = q; if (!q.bd && (!bestIn || q.a > bestIn.a)) bestIn = q; }); });
+    var top = S.mfn === "inv" ? Math.min(best.a, 12) : best.a; mx = top > 0 ? top : 1;
+    function hgt(a) { return 0.9 * Math.min(a, top) / mx; }
+    var quads = [];
+    for (i = 0; i < g.length - 1; i++) for (j = 0; j < g[i].length - 1; j++) {
+      var q = [g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]], pp = q.map(function (o) { return proj(o.u, o.v, hgt(o.a)); });
+      var zz = (pp[0].z + pp[1].z + pp[2].z + pp[3].z) / 4, hh = (hgt(q[0].a) + hgt(q[2].a)) / 2 / 0.9;
+      quads.push({ p: pp, z: zz, h: hh });
+    }
+    quads.sort(function (a, b) { return b.z - a.z; });
+    quads.forEach(function (o) {
+      var t = clamp(o.h, 0, 1), r = Math.round(30 + 225 * t), gg = Math.round(150 + 90 * t), b = Math.round(160 + 40 * t);
+      ctx.fillStyle = "rgb(" + r + "," + gg + "," + b + ")"; ctx.strokeStyle = "rgba(13,27,42,0.35)"; ctx.lineWidth = 0.6;
+      ctx.beginPath(); ctx.moveTo(o.p[0].x, o.p[0].y); for (var k = 1; k < 4; k++) ctx.lineTo(o.p[k].x, o.p[k].y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    // base outline
+    var rim = [];
+    if (MF[S.mfn].dom === "disc") { for (var k = 0; k <= 100; k++) rim.push(proj(Math.cos(2 * PI * k / 100), Math.sin(2 * PI * k / 100), 0)); }
+    else rim = [proj(-1, -1, 0), proj(1, -1, 0), proj(1, 1, 0), proj(-1, 1, 0), proj(-1, -1, 0)];
+    ctx.strokeStyle = "rgba(159,182,204,0.6)"; ctx.lineWidth = 1; ctx.beginPath(); rim.forEach(function (p, k) { if (k) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }); ctx.stroke();
+    var pb = proj(best.u, best.v, hgt(best.a)); ctx.fillStyle = "#ffd54f"; ctx.beginPath(); ctx.arc(pb.x, pb.y, 7, 0, 2 * PI); ctx.fill();
+    if (bestIn) { var pi2 = proj(bestIn.u, bestIn.v, hgt(bestIn.a)); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(pi2.x, pi2.y, 4, 0, 2 * PI); ctx.fill(); }
+    return { best: best, bestIn: bestIn };
+  }
+  // ---------- controls ----------
+  function sel(id, lab, opts, cur) {
+    var h = '<div class="row"><label for="' + id + '">' + lab + '</label><select id="' + id + '">';
+    Object.keys(opts).forEach(function (k) { h += '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + opts[k] + "</option>"; });
+    return h + "</select></div>";
+  }
+  function rng(id, lab, mn, mx, st, v) { return '<div class="row"><label for="' + id + '">' + lab + '</label><input type="range" id="' + id + '" min="' + mn + '" max="' + mx + '" step="' + st + '" value="' + v + '"><span class="val" id="' + id + 'v"></span></div>'; }
+  var DIG = { rad: 2, prog: 3, tN: 0, nder: 0, Rr: 2, zoom: 2, bpos: 2 };
+  var SELS = { ffn: "ffns", tfn: "tfns", efn: "efns", zfn: "zfns", mfn: "mfns" };
+  function buildControls() {
+    stopTimer();
+    var c = document.getElementById("controls"), h = "";
+    if (S.tab === "formula") h += sel("ffn", L.fn, L.ffns, S.ffn) + rng("rad", L.rad, 0.3, 2.6, 0.01, S.rad) + rng("prog", L.prog, 0, 1, 0.002, S.prog) + '<div class="row"><button class="act" id="play">' + L.play + "</button></div>";
+    if (S.tab === "taylor") h += sel("tfn", L.fn, L.tfns, S.tfn) + rng("tN", L.order, 0, 40, 1, S.tN);
+    if (S.tab === "estimate") h += sel("efn", L.fn, L.efns, S.efn) + rng("nder", L.nder, 1, 10, 1, S.nder) + rng("Rr", L.Rr, 0.2, 12, 0.05, S.Rr);
+    if (S.tab === "zeros") h += sel("zfn", L.fn, L.zfns, S.zfn) + rng("zoom", L.zoom, 0, 1.5, 0.01, S.zoom);
+    if (S.tab === "maxmod") h += sel("mfn", L.fn, L.mfns, S.mfn) + (S.mfn === "inv" ? rng("bpos", L.bpos, -2, 2, 0.01, S.bpos) : "");
+    c.innerHTML = h;
+    Object.keys(SELS).forEach(function (id) { var e = document.getElementById(id); if (e) e.addEventListener("change", function () { if (L[SELS[id]][e.value]) { S[id] = e.value; if (id === "zfn") { S.zp = S.zfn === "sinv" ? C(1 / PI, 0) : C(0, 0); S.zoom = 0; } if (id === "mfn" || id === "zfn") { buildControls(); } if (id === "tfn") S.ta = C(0, 0); } redraw(); }); });
+    Object.keys(DIG).forEach(function (id) {
+      var e = document.getElementById(id); if (!e) return;
+      var show = function () { document.getElementById(id + "v").textContent = fmt(S[id], DIG[id]); };
+      e.addEventListener("input", function () { var v = parseFloat(e.value); if (isFinite(v)) S[id] = v; show(); redraw(); }); show();
+    });
+    var pb = document.getElementById("play");
+    if (pb) pb.addEventListener("click", function () {
+      if (timer !== null) { stopTimer(); return; }
+      if (S.prog >= 1) S.prog = 0;
+      timer = setInterval(function () { S.prog += 0.005; if (S.prog >= 1) { S.prog = 1; stopTimer(); } var e = document.getElementById("prog"); if (e) { e.value = S.prog; document.getElementById("progv").textContent = fmt(S.prog, 3); } redraw(); }, 40);
+    });
+  }
+  function redraw() {
+    var r = "", hint = "";
+    if (S.tab === "formula") {
+      var q = drawFormula(), d = q.d, n = d.inside ? 1 : 0;
+      r += "f = <b>" + L.ffns[S.ffn] + "</b>, r = " + fmt(S.rad, 2) + "<br>" + L.z0 + " = " + cfmt(S.z0, 2) + "<br>";
+      if (d.on) r += "<b>" + L.onc + "</b>";
+      else {
+        r += L.wind + " = " + n + "<br>" + L.partial + ": " + cfmt(q.partial, 4) + "<br>" + L.full + " = <b>" + cfmt(d.val, 4) + "</b><br>";
+        if (d.bad) r += "<b>" + L.notholo + "</b>";
+        else r += L.fz0 + " = " + cfmt(d.f0, 4) + "<br>" + L.nf + " = " + cfmt(sc(d.f0, n), 4);
+      }
+      hint = L.fHint;
+    } else if (S.tab === "taylor") {
+      var tc = drawTaylor(), N = Math.round(S.tN);
+      r += "f = <b>" + L.tfns[S.tfn] + "</b>, a = " + cfmt(S.ta, 2) + ", N = " + N + "<br>";
+      r += L.Rlab + " = <b>" + (isFinite(tc.R) ? fmt(tc.R, 4) : "∞") + "</b>" + (tc.sg ? " (" + L.sing + ": " + cfmt(tc.sg, 4) + ")" : "") + "<br>";
+      r += L.coef + ":<br>";
+      for (var k = 0; k <= 5; k++) r += "c" + k + " = " + cfmt(tc.c[k], 5) + "<br>";
+      var cn = abs(tc.c[Math.max(N, 1)]); r += L.root + " ≈ " + (cn > 1e-14 ? fmt(Math.pow(cn, -1 / Math.max(N, 1)), 3) : "—") + "<br>";
+      if (isFinite(tc.R)) {
+        [[0.5, L.err1], [0.95, L.err2], [1.1, L.err3]].forEach(function (pr) { var z = add(S.ta, C(pr[0] * tc.R, 0)); var e = abs(sub(tfun(z), tsum(z, N))); r += pr[1] + ": " + efmt(e) + "<br>"; });
+      }
+      hint = L.tHint;
+    } else if (S.tab === "estimate") {
+      var es = drawEstimate();
+      r += "f = <b>" + L.efns[S.efn] + "</b>, a = " + cfmt(S.ea, 2) + ", n = " + es.n + ", R = " + fmt(es.R, 2) + "<br>";
+      r += L.exact + " = <b>" + fmt(es.ex, 4) + "</b><br>" + L.MR + " = " + fmt(es.M, 4) + "<br>" + L.bound + " = <b>" + fmt(es.bnow, 4) + "</b><br>" + L.best + ": " + fmt(es.best.R, 2) + "<br>" + L.bestv + " = " + fmt(es.best.v, 4);
+      hint = L.eHint;
+    } else if (S.tab === "zeros") {
+      var zr = drawZeros();
+      r += "f = <b>" + L.zfns[S.zfn] + "</b><br>" + L.picked + " = " + cfmt(S.zp, 3) + "<br>" + L.turns + ": <b>" + (zr.turns === null ? "—" : zr.turns) + "</b><br>" + L.known + ": ";
+      r += zr.zl.length ? zr.zl.map(function (q) { return cfmt(q[0], 3) + " (" + q[1] + ")"; }).join("; ") : L.none;
+      hint = L.zHint;
+    } else {
+      var mm = drawMaxmod();
+      r += "f = <b>" + L.mfns[S.mfn] + "</b>" + (S.mfn === "inv" ? ", b = " + fmt(S.bpos, 2) : "") + "<br>";
+      r += L.mx + " = <b>" + fmt(mm.best.a, 4) + "</b>, " + L.at + " " + cfmt(mm.best.z, 3) + " (" + (mm.best.bd ? L.onb : L.inside) + ")<br>";
+      if (mm.bestIn) r += L.maxin + " = " + fmt(mm.bestIn.a, 4) + "<br>";
+      if (S.mfn === "inv" && Math.abs(S.bpos) < 1) r += "<b>" + L.note + "</b>";
+      hint = L.mHint;
+    }
+    document.getElementById("readout").innerHTML = r; document.getElementById("hint").textContent = hint;
+  }
+  function buildTabs() {
+    var t = document.getElementById("tabs"); t.innerHTML = "";
+    Object.keys(L.tabs).forEach(function (k) { var b = document.createElement("button"); b.className = "tab" + (S.tab === k ? " active" : ""); b.textContent = L.tabs[k]; b.addEventListener("click", function () { S.tab = k; buildTabs(); buildControls(); redraw(); }); t.appendChild(b); });
+  }
+  // ---------- pointer ----------
+  var drag = false, last = null;
+  function evPos(e) { var rc = cv.getBoundingClientRect(); return { x: (e.clientX - rc.left) * W / rc.width, y: (e.clientY - rc.top) * H / rc.height }; }
+  function setFrom(p, start) {
+    if (S.tab === "maxmod") {
+      if (!start && last) { S.az += (p.x - last.x) * 0.01; S.el = clamp(S.el + (p.y - last.y) * 0.01, 0.1, 1.45); }
+      last = p; return true;
+    }
+    if (S.tab === "estimate") { if (p.y > H / 2) return false; var ze = Pinv(EPN, p.x, p.y); if (!isFinite(ze.x)) return false; S.ea = C(clamp(Math.round(ze.x * 100) / 100, -3, 3), clamp(Math.round(ze.y * 100) / 100, -3, 3)); return true; }
+    var pn = S.tab === "zeros" ? zview() : FULL, z = Pinv(pn, p.x, p.y);
+    if (!isFinite(z.x) || !isFinite(z.y)) return false;
+    if (S.tab === "formula") { S.z0 = C(Math.round(z.x * 100) / 100, Math.round(z.y * 100) / 100); return true; }
+    if (S.tab === "taylor") {
+      var zr = C(Math.round(z.x * 20) / 20, Math.round(z.y * 20) / 20), ok = true;
+      TF[S.tfn].sing().forEach(function (s) { if (abs(sub(s, zr)) < 0.15) ok = false; });
+      if (S.tfn === "log" && zr.x <= -1 && Math.abs(zr.y) < 0.1) ok = false;
+      if (ok) S.ta = zr; return ok;
+    }
+    if (S.tab === "zeros") { S.zp = z; return true; }
+    return false;
+  }
+  cv.addEventListener("pointerdown", function (e) { last = null; if (setFrom(evPos(e), true)) { drag = true; if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); redraw(); } });
+  cv.addEventListener("pointermove", function (e) { if (drag && setFrom(evPos(e), false)) redraw(); });
+  function end() { drag = false; last = null; }
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  buildTabs(); buildControls(); redraw();
+})();
+</script>
+</body>
+</html>
