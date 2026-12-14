@@ -40,14 +40,14 @@ Khóa học được thiết kế ở trình độ đại học chặt chẽ —
 
 ## Cấu trúc học liệu và trạng thái xuất bản
 
-- **Quy chuẩn mỗi chương:** Gồm chuỗi bài lý thuyết cốt lõi (định nghĩa, định lý và chứng minh đóng khung đầy đủ, ví dụ tính tay đã kiểm tra bằng SymPy, bài tập có lời giải chi tiết), kèm **Minh hoạ tương tác** trên mặt phẳng phức và ba bài chuyên đề cuối chương (*Thư viện Minh hoạ*, *Lịch sử phát triển ý tưởng*, *Ứng dụng hiện đại*).
+- **Quy chuẩn mỗi chương:** Gồm chuỗi bài lý thuyết chính (định nghĩa, định lý và chứng minh đóng khung đầy đủ, ví dụ tính tay đã kiểm tra bằng SymPy, bài tập có lời giải chi tiết), kèm **Minh hoạ tương tác** trên mặt phẳng phức và ba bài chuyên đề cuối chương (*Thư viện Minh hoạ*, *Lịch sử phát triển ý tưởng*, *Ứng dụng hiện đại*).
 - **Trạng thái xuất bản hiện tại:** Khóa học đã hoàn thiện khung chương trình toàn bộ 15 chương song ngữ Việt – Anh và xuất bản trọn vẹn **[Chương 00: Chuẩn bị — Số phức và mặt phẳng phức]({{ site.baseurl }}/contents/vi/chapter00/)** (8 bài giảng song ngữ + Minh hoạ tương tác); các chương 01–14 đang được biên soạn nối tiếp theo đúng chuẩn sư phạm này.
 
 ## Điều kiện đầu vào và gợi ý lộ trình học
 
 **Kiến thức cần biết trước:** Giải tích 1 và 2 (giới hạn dãy/hàm, chuỗi lũy thừa, đạo hàm riêng hai biến, tích phân đường và Định lý Green) cùng Đại số tuyến tính cơ bản (ma trận $2 \times 2$, phép quay).
 
-| Đối tượng người học | Lộ trình đề xuất | Trọng tâm cốt lõi cần nắm vững |
+| Đối tượng người học | Lộ trình đề xuất | Trọng tâm chính cần nắm vững |
 |---|---|---|
 | **Sinh viên Toán & Khoa học Tự nhiên (Học kỳ chuẩn)** | Học tuần tự **Chương 00 $\rightarrow$ Chương 08**, mở rộng Chương 09–10 | Hình học số phức, phương trình Cauchy–Riemann, tích phân Cauchy, chuỗi Laurent, thặng dư, Rouché và biến đổi Möbius |
 | **Kỹ sư Điện – Điều khiển, Tín hiệu & Cơ học chất lưu** | Chương 00, 02–05, 07–08 $\rightarrow$ Chương 09, 11 $\rightarrow$ Chương 14 | Phép quay pha $e^{i\omega t}$, tính tích phân bằng thặng dư, tiêu chuẩn ổn định Nyquist, ánh xạ bảo giác bài toán thế vị 2D và biến đổi Laplace/$Z$ |
@@ -64,7 +64,7 @@ Khóa học được thiết kế ở trình độ đại học chặt chẽ —
 
 ### Mở rộng sang các ngành Toán học hiện đại
 - **Lý thuyết số giải tích (*Analytic Number Theory*):** Đây là một trong những bất ngờ vĩ đại nhất lịch sử toán học: các số nguyên tố vốn thuần túy rời rạc trên $\mathbb{N}$, nhưng khi mã hóa vào tích Euler $\zeta(s) = \prod_p (1 - p^{-s})^{-1}$ và thác triển sang mặt phẳng phức, sai số trong mật độ số nguyên tố lại được quyết định chính xác bởi phần thực của các không điểm phức (Giả thuyết Riemann).
-- **Mặt Riemann và Hình học đại số phức (*Riemann Surfaces & Complex Algebraic Geometry*):** Để biến những hàm đa trị như $\sqrt{z}$ hay $\log z$ thành hàm đơn trị liên tục, Bernhard Riemann đã ghép các tờ mặt phẳng phức thành đa tạp phức một chiều — mở đường cho lý thuyết đường cong đại số, định lý Riemann–Roch và dạng modular (công cụ cốt lõi trong chứng minh Định lý Lớn Fermat).
+- **Mặt Riemann và Hình học đại số phức (*Riemann Surfaces & Complex Algebraic Geometry*):** Để biến những hàm đa trị như $\sqrt{z}$ hay $\log z$ thành hàm đơn trị liên tục, Bernhard Riemann đã ghép các tờ mặt phẳng phức thành đa tạp phức một chiều — mở đường cho lý thuyết đường cong đại số, định lý Riemann–Roch và dạng modular (công cụ chính trong chứng minh Định lý Lớn Fermat).
 - **Giải tích điều hòa và Lý thuyết thế vị (*Harmonic Analysis & Potential Theory*):** Mọi phần thực và phần ảo của hàm chỉnh hình đều thỏa phương trình Laplace $\Delta u = 0$; nhờ đó giải tích phức cung cấp công thức nghiệm tường minh cho bài toán truyền nhiệt dừng, trường tĩnh điện và dòng chảy thế hai chiều.
 - **Tổ hợp giải tích (*Analytic Combinatorics*):** Khi xem hàm sinh $A(z) = \sum_{n\ge 0} a_n z^n$ của một bài toán đếm rời rạc như một hàm chỉnh hình/phân hình trên $\mathbb{C}$, vị trí và bậc của điểm kỳ dị gần gốc tọa độ nhất cho phép ước lượng tiệm cận sắc bén tốc độ tăng của $a_n$ bằng tích phân đường yên ngựa.
 

@@ -12,7 +12,7 @@ excerpt: "Bốn nơi số phức làm việc hằng ngày: phasor trong mạch �
 
 Mỗi lần bạn xem một video qua Wi-Fi, mở một trò chơi 2D hay đọc về máy tính lượng tử, những con số có dạng $$a+bi$$ đang chạy phía sau. Điều đó không phải ngẫu nhiên: cả ba hiện tượng này đều có một thứ chung là *dao động* hoặc *phép quay*, và số phức là ngôn ngữ ngắn gọn nhất để nói về chúng. Bài này lấy bốn ứng dụng và mỗi cái một ví dụ số mà bạn có thể tự kiểm tra bằng Python.
 
-## Bốn trụ cột
+## Bốn phần chính
 
 <div class="textbook-statement" markdown="1">
 **Ghi nhớ.** Cùng một ý tưởng của Chương 00, "nhân với $$e^{i\theta}$$ là quay góc $$\theta$$", xuất hiện ở bốn nơi:

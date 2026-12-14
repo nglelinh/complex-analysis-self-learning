@@ -12,7 +12,7 @@ excerpt: "Four places where complex numbers work every day: phasors in AC circui
 
 Every time you stream a video over Wi-Fi, open a 2D game, or read about quantum computers, numbers of the form $$a+bi$$ are running behind the scenes. This is no accident: all three phenomena share *oscillation* or *rotation*, and complex numbers are the most compact language for them. This lesson takes four applications and gives each a numerical example you can check yourself in Python.
 
-## Four pillars
+## Four main parts
 
 <div class="textbook-statement" markdown="1">
 **Key points.** The same idea of Chapter 00, "multiplying by $$e^{i\theta}$$ rotates by the angle $$\theta$$", appears in four places:

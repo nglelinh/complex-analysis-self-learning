@@ -8,7 +8,7 @@ Kho: `nglelinh/complex-analysis-self-learning`. Trang: <https://complex-analysis
 
 **Tài liệu chuẩn.** Bài giảng bám theo mạch của:
 
-- L. V. Ahlfors, *Complex Analysis* (3rd ed.): xương sống lý thuyết (tô-pô, định lý Cauchy dạng tổng quát, ánh xạ bảo giác, hàm điều hoà, thác triển).
+- L. V. Ahlfors, *Complex Analysis* (3rd ed.): phần chính lý thuyết (tô-pô, định lý Cauchy dạng tổng quát, ánh xạ bảo giác, hàm điều hoà, thác triển).
 - E. M. Stein, R. Shakarchi, *Complex Analysis* (Princeton Lectures in Analysis II): cách trình bày gọn, ứng dụng Fourier, Gamma, Zeta, định lý số nguyên tố.
 - J. B. Conway, *Functions of One Complex Variable I*: chứng minh chi tiết (định lý Runge, họ chuẩn tắc, Perron).
 - W. Rudin, *Real and Complex Analysis*: các chương 10–16 cho phần chặt chẽ nâng cao (hàm điều hoà, thác triển, định lý Hadamard).
@@ -517,7 +517,7 @@ Phần tử hàm, thác triển dọc đường, định lý đơn đạo, biên
 **Ba bài cuối chương**
 
 - **12-06 Thư viện Minh hoạ**. Gom mọi Minh hoạ của chương, mỗi Minh hoạ kèm câu hỏi khám phá ngắn.
-- **12-07 Lịch sử**. Riemann (1851, 1857) với các tờ giấy dán lại; Weyl, cuốn 'Die Idee der Riemannschen Fläche' (1913) đặt nền móng chặt chẽ.
+- **12-07 Lịch sử**. Riemann (1851, 1857) với các tờ giấy dán lại; Weyl, cuốn 'Die Idee der Riemannschen Fläche' (1913) xây dựng cơ sở chặt chẽ.
 - **12-08 Ứng dụng hiện đại**. Mặt Riemann trong lý thuyết dây, đường cong elliptic trong mật mã, thác triển giải tích trong vật lý (biên độ tán xạ).
 
 **Reel Manim đề xuất** (dọc 9:16, từ 3 phút trở lên, hình động là chính)
