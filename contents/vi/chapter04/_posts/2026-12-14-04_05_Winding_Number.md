@@ -149,7 +149,7 @@ Thẻ "Chỉ số" tô màu mặt phẳng theo $$n(\gamma,a)$$ cho vài đườn
 
 Reel dưới đây nhìn chỉ số theo một cách khác: vẽ phần ảo của nguyên hàm thành một mặt lưới trong không gian. Với hàm chỉnh hình và với $$\frac{1}{z^2}$$ mặt lưới khép kín nên tích phân trên đường khép kín bằng $$0$$. Với $$\frac{1}{z}$$ mặt lưới là bậc thang xoắn ốc của $$\log z$$: mỗi vòng quanh gốc leo thêm $$2\pi$$, nên đường đi quấn $$n$$ vòng leo đúng $$n$$ tầng. Phần cuối reel xem trước định lý thặng dư của chương 07.
 
-{% include reel.html src="residue-3d.mp4" caption="Định lý thặng dư nhìn bằng 3D: z mũ n, e mũ z và 1/z² cho tấm lưới khép kín (tích phân bằng 0); Res/z xé tấm lưới thành bậc thang xoắn ốc, mỗi vòng leo 2π·Res; mặt Riemann của log z; hai cực điểm với ba đường đi; đường cong quấn hai vòng; công thức ∮ f dz = 2πi Σ Res (video chưa có lời, khoảng 5 phút 6 giây)." %}
+{% include reel.html src="residue-3d.mp4" caption="Định lý thặng dư nhìn bằng 3D: z mũ n, e mũ z và 1/z² cho tấm lưới khép kín (tích phân bằng 0); Res/z xé tấm lưới thành bậc thang xoắn ốc, mỗi vòng leo 2π·Res; mặt Riemann của log z; hai cực điểm với ba đường đi; đường cong quấn hai vòng; công thức ∮ f dz = 2πi Σ Res (video có lời dẫn tiếng Việt, khoảng 5 phút 6 giây)." %}
 
 ## Bài tập
 
