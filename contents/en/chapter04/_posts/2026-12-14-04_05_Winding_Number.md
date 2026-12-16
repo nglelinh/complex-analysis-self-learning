@@ -147,6 +147,10 @@ The "Winding number" tab colours the plane by $$n(\gamma,a)$$ for several curves
   height="660px"
 %}
 
+The reel below looks at the winding number another way: it draws the imaginary part of an antiderivative as a mesh surface in space. For holomorphic functions and for $$\frac{1}{z^2}$$ the surface closes up, so the integral over a closed path is $$0$$. For $$\frac{1}{z}$$ the surface is the helical staircase of $$\log z$$: each turn around the origin climbs $$2\pi$$, so a path that winds $$n$$ times climbs exactly $$n$$ levels. The end of the reel previews the residue theorem from chapter 07.
+
+{% include reel.html src="residue-3d.mp4" caption="The residue theorem in 3D: z to the n, e to the z and 1/z² give a closed mesh (integral 0); Res/z tears the mesh into a helical staircase that climbs 2π·Res per turn; the Riemann surface of log z; two poles with three paths; a curve that winds twice; the formula ∮ f dz = 2πi Σ Res (Vietnamese on-screen text, no narration yet, about 5 min 6 s)." %}
+
 ## Exercises
 
 1. For $$\gamma(t)=e^{3it}$$, $$t\in[0,2\pi]$$, compute $$n(\gamma,0)$$, $$n(\gamma,\tfrac12i)$$ and $$n(\gamma,2)$$.
@@ -179,3 +183,7 @@ The "Winding number" tab colours the plane by $$n(\gamma,a)$$ for several curves
 </div>
 
 The next lesson uses the winding number to state Cauchy's theorem in its most general form.
+
+## Reference videos
+
+- [The residue theorem in 3D](https://www.facebook.com/reel/1636548565165235): only the Res/z term tears the surface into a helical ramp.
