@@ -7,7 +7,7 @@ order: 2
 
 ## Tổng quan 15 chương theo năm phần
 
-Mỗi chương gồm các bài lõi và ba bài cuối chương: **Thư viện Minh hoạ**, **Lịch sử** và **Ứng dụng hiện đại**. Bài học được đăng dần; chương chưa có bài sẽ ghi "đang được biên soạn".
+Mỗi chương gồm các bài lõi và ba bài cuối chương: **Thư viện Minh hoạ**, **Lịch sử** và **Ứng dụng hiện đại**.
 
 ---
 

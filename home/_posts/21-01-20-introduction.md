@@ -38,10 +38,9 @@ Khóa học được thiết kế ở trình độ đại học chặt chẽ —
 4. **Phần IV · Chương 12–13 — Thác triển Giải tích và Các Hàm Đặc biệt:** Thác triển giải tích dọc đường cong, khái niệm mặt Riemann, định lý phân tích tích vô hạn Weierstrass, hàm phân hình Mittag-Leffler, **hàm Gamma Euler và hàm Zeta Riemann**.
 5. **Phần V · Chương 14 — Biến đổi Tích phân, Xử lý Tín hiệu và Số nguyên tố:** Biến đổi ngược Laplace, biến đổi Fourier và biến đổi $Z$, tiêu chuẩn ổn định điều khiển Nyquist, tín hiệu giải tích (biến đổi Hilbert) và phác thảo chứng minh giải tích cho **Định lý Số nguyên tố**.
 
-## Cấu trúc học liệu và trạng thái xuất bản
+## Cấu trúc học liệu
 
 - **Quy chuẩn mỗi chương:** Gồm chuỗi bài lý thuyết chính (định nghĩa, định lý và chứng minh đóng khung đầy đủ, ví dụ tính tay đã kiểm tra bằng SymPy, bài tập có lời giải chi tiết), kèm **Minh hoạ tương tác** trên mặt phẳng phức và ba bài chuyên đề cuối chương (*Thư viện Minh hoạ*, *Lịch sử phát triển ý tưởng*, *Ứng dụng hiện đại*).
-- **Trạng thái xuất bản hiện tại:** Khóa học đã hoàn thiện khung chương trình toàn bộ 15 chương song ngữ Việt – Anh và xuất bản trọn vẹn **[Chương 00: Chuẩn bị — Số phức và mặt phẳng phức]({{ site.baseurl }}/contents/vi/chapter00/)** (8 bài giảng song ngữ + Minh hoạ tương tác); các chương 01–14 đang được biên soạn nối tiếp theo đúng chuẩn sư phạm này.
 
 ## Điều kiện đầu vào và gợi ý lộ trình học
 
