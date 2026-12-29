@@ -121,6 +121,12 @@ The two values differ by $$2\pi i$$: a contradiction.
 
 Consequence: $$1/z$$ has no primitive on $$\mathbb{C}\setminus\{0\}$$. A primitive $$F$$ of $$1/z$$ (holomorphic, hence continuous) would make $$ze^{-F(z)}$$ have derivative $$e^{-F}-z\cdot\tfrac1ze^{-F}=0$$, so $$e^{F}=cz$$ with $$c\ne0$$, and $$F-\operatorname{Log} c$$ would be a continuous branch of $$\log$$. Chapter 04 computes $$\oint_{C(0,1)}dz/z=2\pi i\ne0$$ and proves that on a simply connected domain not containing $$0$$ a branch of $$\log$$ always exists.
 
+### Short Video: 3D Riemann Surface of the Complex Logarithm (31 s)
+
+A light-studio 3D animation showing how winding once around the origin lifts $$\log z$$ up one floor by $$2\pi i$$ on the helicoid, whereas any closed loop that misses the origin returns to its starting sheet.
+
+{% include reel.html src="complex-log-studio3d.mp4" caption="3D Riemann helicoid of the Complex Logarithm (31 s): every turn around 0 adds 2πi, while loops missing 0 return to the same floor." %}
+
 ## Which identities survive
 
 <div class="textbook-theorem" markdown="1">

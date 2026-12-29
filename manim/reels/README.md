@@ -44,6 +44,7 @@ Lời dẫn cho pipeline nằm ở `vo/narration.py`. `vo/commit_reel.sh` chặn
 
 | Reel | Script | Bài | Ghi chú |
 |---|---|---|---|
+| `complex-log-studio3d.mp4` | `complex_log_studio3d.py` + `studio_light_3d.py` | 03-03 Logarit phức | Mặt xoắn Riemann 3D phong cách **Editorial Light-Studio** (nền trắng `#FFFFFF`, khung studio `#F2F2EF`, mặt Lambert xanh periwinkle, dây dọi & đường xoắn cam `#D9531E`, đồng hồ đếm 2 cột trực tiếp, 31 giây, 1080×1920 + nhạc nền). |
 | `residue-3d.mp4` | `residue_3d.py` (7 phần P1–P7), `make_residue_3d.py`, lời dẫn `vo_scripts_residue_3d.py` | 04-05 Chỉ số | Định lý thặng dư nhìn bằng 3D, kiểu mặt lưới xanh phát sáng (không dùng kiểu gradient-mountain). Render: `python make_residue_3d.py render && python make_residue_3d.py concat && python make_residue_3d.py stamps`. |
 
 Danh sách 30 reel dự kiến ở `PLAN.md` mục 7 (ví dụ `complex-rotation`, chương 00).
