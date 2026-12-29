@@ -48,6 +48,12 @@ Ngược lại, cho $$z=x+iy$$, điểm trên đường thẳng từ $$N$$ tới
 
 Một vài điểm đáng nhớ: cực nam $$(0,0,-1)\mapsto0$$; xích đạo $$x_3=0$$ ứng với đường tròn đơn vị; bán cầu nam ứng với $$\mathbb{D}$$; $$\lvert z\rvert\to\infty$$ khi và chỉ khi $$\pi^{-1}(z)\to N$$.
 
+### Video ngắn: Mặt Cầu Riemann và Phép Chiếu Nổi 3D (24 giây)
+
+Video 3D phong cách studio sáng minh họa trực tiếp tia chiếu nổi từ cực Bắc $$N(\infty)$$ qua mặt cầu đơn vị xuống mặt phẳng phức $$\mathbb{C}$$: gốc $$0$$ ứng với cực Nam, đường tròn đơn vị là xích đạo, $$\lvert z \rvert \to \infty$$ hội tụ về cực Bắc, và mọi đường thẳng trên $$\mathbb{C}$$ biến thành đường tròn đi qua $$N$$.
+
+{% include reel.html src="riemann-sphere-studio3d.mp4" caption="Mặt Cầu Riemann 3D (24 giây): phép chiếu nổi nối cực Bắc N(∞) với mặt phẳng phức ℂ." %}
+
 ## Khoảng cách dây cung
 
 <div class="textbook-definition" markdown="1">

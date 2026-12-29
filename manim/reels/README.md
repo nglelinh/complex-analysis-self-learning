@@ -44,6 +44,9 @@ Lời dẫn cho pipeline nằm ở `vo/narration.py`. `vo/commit_reel.sh` chặn
 
 | Reel | Script | Bài | Ghi chú |
 |---|---|---|---|
+| `riemann-sphere-studio3d.mp4` | `riemann_sphere_studio3d.py` + `studio_light_3d.py` | 01-05 Mặt cầu Riemann | Phép chiếu nổi 3D phong cách Editorial Light-Studio: cực Nam 0, xích đạo |z|=1, cực Bắc ∞ và đường thẳng thành vòng tròn qua N (24 giây, 1080×1920 + nhạc nền). |
+| `sqrt-riemann-studio3d.mp4` | `sqrt_riemann_studio3d.py` + `studio_light_3d.py` | 03-04 Điểm rẽ nhánh | Mặt Riemann 2 lá 3D của √z: 1 vòng quanh 0 đổi +1 → −1, 2 vòng khép kín về +1 (22 giây, 1080×1920 + nhạc nền). |
+| `max-modulus-studio3d.mp4` | `max_modulus_studio3d.py` + `studio_light_3d.py` | 05-06 Mô-đun cực đại | Mặt |f(z)| 3D trên đĩa đơn vị: không có đỉnh bên trong, cực đại 1,90 luôn nằm trên biên |z|=1 (20 giây, 1080×1920 + nhạc nền). |
 | `complex-log-studio3d.mp4` | `complex_log_studio3d.py` + `studio_light_3d.py` | 03-03 Logarit phức | Mặt xoắn Riemann 3D phong cách **Editorial Light-Studio** (nền trắng `#FFFFFF`, khung studio `#F2F2EF`, mặt Lambert xanh periwinkle, dây dọi & đường xoắn cam `#D9531E`, đồng hồ đếm 2 cột trực tiếp, 31 giây, 1080×1920 + nhạc nền). |
 | `residue-3d.mp4` | `residue_3d.py` (7 phần P1–P7), `make_residue_3d.py`, lời dẫn `vo_scripts_residue_3d.py` | 04-05 Chỉ số | Định lý thặng dư nhìn bằng 3D, kiểu mặt lưới xanh phát sáng (không dùng kiểu gradient-mountain). Render: `python make_residue_3d.py render && python make_residue_3d.py concat && python make_residue_3d.py stamps`. |
 

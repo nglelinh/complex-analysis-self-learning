@@ -81,6 +81,12 @@ Theo Hệ quả 3 chỉ cần xét biên. Biểu thức tăng theo $$y\ge0$$, n�
 
 **Phản ví dụ: cần miền bị chặn.** Trên nửa mặt phẳng phải $$\{\operatorname{Re} z>0\}$$, hàm $$e^z$$ có $$\lvert e^{iy}\rvert=1$$ trên biên, nhưng $$\lvert e^{2}\rvert=e^2>1$$ bên trong. Phiên bản cho miền không bị chặn cần thêm điều kiện về tốc độ tăng (nguyên lý Phragmén–Lindelöf).
 
+### Video ngắn: Nguyên Lý Mô-đun Cực Đại 3D (20 giây)
+
+Video 3D phong cách studio sáng dựng mặt cong mô-đun $$\lvert f(z) \rvert$$ của hàm chỉnh hình $$f(z) = z^2 + 0{,}55z + 0{,}35$$ trên đĩa đơn vị $$\lvert z \rvert \le 1$$: bên trong đĩa không tồn tại "đỉnh núi" cục bộ nào, và cực đại toàn cục $$\lvert f(1) \rvert = 1{,}90$$ luôn đạt được ngay trên biên $$\lvert z \rvert = 1$$.
+
+{% include reel.html src="max-modulus-studio3d.mp4" caption="Nguyên lý Mô-đun Cực đại 3D (20 giây): |f(z)| không có đỉnh bên trong đĩa, cực đại 1,90 luôn nằm trên biên |z| = 1." %}
+
 ## Nguyên lý mô-đun cực tiểu
 
 <div class="textbook-theorem" markdown="1">
