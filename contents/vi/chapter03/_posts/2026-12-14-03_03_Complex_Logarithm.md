@@ -121,6 +121,12 @@ Hai giá trị khác nhau $$2\pi i$$: mâu thuẫn.
 
 Hệ quả: $$1/z$$ không có nguyên hàm trên $$\mathbb{C}\setminus\{0\}$$, vì một nguyên hàm $$F$$ của $$1/z$$ (chỉnh hình, nên liên tục) sẽ cho $$ze^{-F(z)}$$ có đạo hàm $$e^{-F}-z\cdot\tfrac1ze^{-F}=0$$, tức $$e^{F}=cz$$ với $$c\ne0$$, và $$F-\operatorname{Log} c$$ là một nhánh liên tục của $$\log$$. Chương 04 sẽ tính $$\oint_{C(0,1)}dz/z=2\pi i\ne0$$ và chứng minh: trên miền đơn liên không chứa $$0$$, nhánh của $$\log$$ luôn tồn tại.
 
+### Video ngắn: Mặt Riemann 3D của Logarit Phức (31 giây)
+
+Video 3D phong cách studio sáng minh họa trực tiếp vì sao đi một vòng quanh gốc $$0$$ đẩy giá trị của $$\log z$$ lên cao thêm một tầng $$2\pi i$$ trên mặt xoắn Riemann, trong khi một vòng kín không bao quanh gốc $$0$$ luôn quay về đúng tầng ban đầu.
+
+{% include reel.html src="complex-log-studio3d.mp4" caption="Mặt xoắn Riemann 3D của Logarit Phức (31 giây): vòng quanh 0 cộng thêm 2πi mỗi lượt, vòng không ôm 0 trở về đúng tầng cũ." %}
+
 ## Đồng nhất thức nào còn đúng
 
 <div class="textbook-theorem" markdown="1">
