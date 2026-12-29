@@ -48,6 +48,12 @@ Conversely, given $$z=x+iy$$, a point on the line from $$N$$ to $$(x,y,0)$$ is $
 
 Some points to remember: the south pole $$(0,0,-1)\mapsto0$$; the equator $$x_3=0$$ corresponds to the unit circle; the southern hemisphere corresponds to $$\mathbb{D}$$; $$\lvert z\rvert\to\infty$$ if and only if $$\pi^{-1}(z)\to N$$.
 
+### Short Video: 3D Riemann Sphere & Stereographic Projection (24 s)
+
+A light-studio 3D animation tracing the stereographic ray from the North Pole $$N(\infty)$$ through the unit sphere to $$\mathbb{C}$$: $$0$$ sits at the South Pole, the unit circle is the equator, $$\lvert z \rvert \to \infty$$ climbs to $$N$$, and straight lines in $$\mathbb{C}$$ become circles through $$N$$.
+
+{% include reel.html src="riemann-sphere-studio3d.mp4" caption="3D Riemann Sphere (24 s): stereographic projection connecting the North Pole N(∞) to the complex plane ℂ." %}
+
 ## The chordal distance
 
 <div class="textbook-definition" markdown="1">

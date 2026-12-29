@@ -81,6 +81,12 @@ By Corollary 3 only the boundary matters. The expression increases in $$y\ge0$$,
 
 **Counterexample: the domain must be bounded.** On the right half-plane $$\{\operatorname{Re} z>0\}$$, the function $$e^z$$ has $$\lvert e^{iy}\rvert=1$$ on the boundary, but $$\lvert e^{2}\rvert=e^2>1$$ inside. The version for unbounded domains needs an extra growth condition (the Phragmén–Lindelöf principle).
 
+### Short Video: 3D Maximum Modulus Principle (20 s)
+
+A light-studio 3D surface of $$\lvert f(z) \rvert$$ for the holomorphic function $$f(z) = z^2 + 0.55z + 0.35$$ on the unit disk $$\lvert z \rvert \le 1$$: probing the interior reveals no local peaks, while sweeping the boundary $$\lvert z \rvert = 1$$ attains the global maximum $$\lvert f(1) \rvert = 1.90$$ on the rim.
+
+{% include reel.html src="max-modulus-studio3d.mp4" caption="3D Maximum Modulus Principle (20 s): |f(z)| has no interior peaks; the global maximum 1.90 lies on the boundary |z| = 1." %}
+
 ## The minimum modulus principle
 
 <div class="textbook-theorem" markdown="1">

@@ -111,6 +111,12 @@ For $$\alpha=\tfrac12$$ the factor is $$-1$$: after one loop $$\sqrt z$$ changes
 
 A valid cut must block every closed path around a branch point that changes the value. For $$\log$$ and $$z^\alpha$$ the cut must join $$0$$ to $$\infty$$: any ray, or any curve going off to infinity.
 
+### Short Video: Two-Sheet Riemann Surface of $$\sqrt{z}$$ (22 s)
+
+A light-studio 3D animation showing how winding once around the branch point $$0$$ moves $$\sqrt{1}$$ from the upper sheet ($$+1$$) to the opposite sheet ($$-1$$), while a **second** full turn closes the loop smoothly back at $$+1$$.
+
+{% include reel.html src="sqrt-riemann-studio3d.mp4" caption="Two-sheet Riemann surface of √z (22 s): one turn around 0 flips +1 → −1; two turns return to +1." %}
+
 ## Choosing a cut for $$\sqrt{z^2-1}$$
 
 The expression $$\sqrt{z^2-1}=\sqrt{(z-1)(z+1)}$$ has branch points at $$\pm1$$: a small loop around $$1$$ changes the sign of $$\sqrt{z-1}$$ only. A large loop around both points changes the sign of both factors, so the product is unchanged and $$\infty$$ is *not* a branch point. There are two common choices of cut.

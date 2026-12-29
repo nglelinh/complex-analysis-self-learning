@@ -112,6 +112,12 @@ Với $$\alpha=\tfrac12$$, thừa số là $$-1$$: sau một vòng, $$\sqrt z$$ 
 
 Một lát cắt hợp lệ phải ngăn mọi đường khép kín vòng quanh một điểm rẽ nhánh mà làm giá trị thay đổi. Với $$\log$$ và $$z^\alpha$$, lát cắt phải nối $$0$$ với $$\infty$$: một tia bất kỳ, hoặc một đường cong đi ra vô cùng.
 
+### Video ngắn: Mặt Riemann 2 lá của $$\sqrt{z}$$ (22 giây)
+
+Video 3D phong cách studio sáng cho thấy đi một vòng quanh điểm rẽ nhánh $$0$$ đưa $$\sqrt{1}$$ từ lá trên ($$+1$$) sang lá đối diện ($$-1$$), và cần đúng **2 vòng** quanh $$0$$ để đường đi khép kín trở lại lá ban đầu trên mặt Riemann 2 lá.
+
+{% include reel.html src="sqrt-riemann-studio3d.mp4" caption="Mặt Riemann 2 lá của √z (22 giây): 1 vòng quanh 0 đổi dấu +1 → −1, 2 vòng khép kín trở về +1." %}
+
 ## Chọn lát cắt cho $$\sqrt{z^2-1}$$
 
 Biểu thức $$\sqrt{z^2-1}=\sqrt{(z-1)(z+1)}$$ có điểm rẽ nhánh tại $$\pm1$$: đi một vòng nhỏ quanh $$1$$ chỉ làm $$\sqrt{z-1}$$ đổi dấu. Đi một vòng lớn bao cả hai điểm thì cả hai thừa số cùng đổi dấu, tích không đổi, nên $$\infty$$ *không* là điểm rẽ nhánh. Có hai cách cắt thông dụng.
