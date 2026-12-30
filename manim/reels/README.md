@@ -44,6 +44,7 @@ Lời dẫn cho pipeline nằm ở `vo/narration.py`. `vo/commit_reel.sh` chặn
 
 | Reel | Script | Bài | Ghi chú |
 |---|---|---|---|
+| `liouville-fta-obsidian3d.mp4` | `liouville_fta_obsidian3d.py` + `obsidian_studio_3d.py` | 05-03 Định lý Liouville & ĐLCB Đại số | Chứng minh trực quan 3D phong cách **Obsidian Reflective 3D Studio** (nền tối `#0D0E12`, sàn lưới phản chiếu gương, mặt lưới xanh cobalt, 4 nghiệm vàng phát sáng, gai cực điểm đầu vàng rực, hai đĩa trung bình chồng lấn và bẫy Liouville làm phẳng mặt dưới trần M; 34 giây, 1080×1920 + nhạc nền). |
 | `riemann-sphere-studio3d.mp4` | `riemann_sphere_studio3d.py` + `studio_light_3d.py` | 01-05 Mặt cầu Riemann | Phép chiếu nổi 3D phong cách Editorial Light-Studio: cực Nam 0, xích đạo |z|=1, cực Bắc ∞ và đường thẳng thành vòng tròn qua N (24 giây, 1080×1920 + nhạc nền). |
 | `sqrt-riemann-studio3d.mp4` | `sqrt_riemann_studio3d.py` + `studio_light_3d.py` | 03-04 Điểm rẽ nhánh | Mặt Riemann 2 lá 3D của √z: 1 vòng quanh 0 đổi +1 → −1, 2 vòng khép kín về +1 (22 giây, 1080×1920 + nhạc nền). |
 | `max-modulus-studio3d.mp4` | `max_modulus_studio3d.py` + `studio_light_3d.py` | 05-06 Mô-đun cực đại | Mặt |f(z)| 3D trên đĩa đơn vị: không có đỉnh bên trong, cực đại 1,90 luôn nằm trên biên |z|=1 (20 giây, 1080×1920 + nhạc nền). |

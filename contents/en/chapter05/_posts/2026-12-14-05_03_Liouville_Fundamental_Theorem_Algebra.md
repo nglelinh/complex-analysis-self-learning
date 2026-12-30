@@ -82,6 +82,8 @@ $$
 
 </div>
 
+{% include reel.html src="liouville-fta-obsidian3d.mp4" caption="3D visual proof of Liouville's Theorem & the Fundamental Theorem of Algebra (34 s): inverting √|p(z)| to 1/√|p(z)| — if p had no roots, overlapping mean-value discs would force f = 1/p completely flat under M, a contradiction." %}
+
 ## Where the roots are
 
 The proof above also gives quantitative information.
