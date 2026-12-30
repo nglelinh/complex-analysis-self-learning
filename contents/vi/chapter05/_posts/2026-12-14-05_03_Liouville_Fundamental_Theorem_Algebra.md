@@ -82,6 +82,8 @@ $$
 
 </div>
 
+{% include reel.html src="liouville-fta-obsidian3d.mp4" caption="Chứng minh 3D Định lý Liouville & Định lý Cơ bản của Đại số (34 giây): lật mặt √|p(z)| thành 1/√|p(z)| — nếu p không có nghiệm, hai đĩa trung bình chồng lấn ép f = 1/p phẳng hoàn toàn dưới trần M, tạo mâu thuẫn." %}
+
 ## Nghiệm nằm ở đâu
 
 Chứng minh trên còn cho một thông tin định lượng.
