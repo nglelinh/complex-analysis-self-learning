@@ -2,6 +2,55 @@
   "use strict";
   const STORAGE_KEY = "ca-math-explore-lang";
   const GROUPS = [
+{
+  "title": {
+    "vi": "Phòng thí nghiệm tích hợp (8)",
+    "en": "Built-in Interactive Labs (8)"
+  },
+  "items": [
+    {
+      "vi": "Số phức & Mặt phẳng Argand",
+      "en": "Complex Numbers & Argand Plane",
+      "url": "./labs/complex-numbers-fundamentals.html"
+    },
+    {
+      "vi": "Hàm giải tích & Cauchy–Riemann",
+      "en": "Analytic Functions & Cauchy-Riemann",
+      "url": "./labs/analytic-functions.html"
+    },
+    {
+      "vi": "Tô màu miền (Domain Coloring)",
+      "en": "Complex Functions Domain Coloring",
+      "url": "./labs/complex-functions-visualization.html"
+    },
+    {
+      "vi": "Ánh xạ bảo giác (Conformal Mappings)",
+      "en": "Conformal Mappings",
+      "url": "./labs/conformal-mappings.html"
+    },
+    {
+      "vi": "Tích phân đường & Định lý Cauchy",
+      "en": "Contour Integration & Cauchy Theorem",
+      "url": "./labs/contour-integration.html"
+    },
+    {
+      "vi": "Định lý Thặng dư & Ứng dụng",
+      "en": "Residue Theorem & Applications",
+      "url": "./labs/complex-integration-applications.html"
+    },
+    {
+      "vi": "Chuỗi lũy thừa & Chuỗi Laurent",
+      "en": "Power Series & Laurent Series",
+      "url": "./labs/power-series-laurent.html"
+    },
+    {
+      "vi": "Mặt Riemann & Hàm đa trị",
+      "en": "Riemann Surfaces & Branch Cuts",
+      "url": "./labs/riemann-surfaces.html"
+    }
+  ]
+},
+
   {
     "title": {
       "vi": "Interactive Math",
