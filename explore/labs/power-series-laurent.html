@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chuỗi lũy thừa & Chuỗi Laurent · Khám phá Giải tích Phức</title>
+  <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body class="explore-lab-2pane" data-theme-key="complex-explore-theme">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand"><span class="brand-dot"></span><span>Chuỗi lũy thừa & Chuỗi Laurent</span></span>
+      <nav class="breadcrumb" aria-label="Vị trí"><span>/</span><span class="crumb-current">Interactive Lab</span></nav>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
+
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Mô phỏng tương tác</button>
+    <button type="button" class="chip" role="tab" data-step-target="2"><span class="chip-dot blue"></span> 2. Phân tích & Mở rộng</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/2</span>
+        <span id="lab-step-summary">Điều khiển trực tiếp tham số và quan sát kết quả trực quan cho Chuỗi lũy thừa & Chuỗi Laurent.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Điều khiển trực tiếp tham số và quan sát kết quả trực quan cho Chuỗi lũy thừa & Chuỗi Laurent.">
+<div class="lab-card"><div class="tabs">
+<button class="tab active" onclick="showTab('taylor')">Taylor Series</button>
+<button class="tab" onclick="showTab('laurent')">Laurent Series</button>
+<button class="tab" onclick="showTab('convergence')">Convergence</button>
+</div></div><div class="lab-card"><div class="tab-content" id="taylor">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>🎯 Taylor Series Expansion</h3>
+<div class="parameter-control">
+<label>Function:</label>
+<select id="taylorFunction">
+<option value="exp">e^z</option>
+<option value="sin">sin(z)</option>
+<option value="cos">cos(z)</option>
+<option value="1/(1-z)">1/(1-z)</option>
+<option value="log(1+z)">log(1+z)</option>
+<option value="sqrt(1+z)">√(1+z)</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Expansion Point a: <span id="expansionPoint">0</span></label>
+<input id="centerPoint" max="2" min="-2" step="0.1" type="range" value="0"/>
+</div>
+<div class="parameter-control">
+<label>Number of Terms: <span id="numTermsValue">10</span></label>
+<input id="numTerms" max="20" min="3" step="1" type="range" value="10"/>
+</div>
+<button onclick="calculateTaylorSeries()">🧮 Calculate Series</button>
+<button onclick="animateConvergence()">🎬 Animate Convergence</button>
+<div class="value-display" id="taylorRadius">
+                        Radius of Convergence: R = ∞
+                    </div>
+<div class="series-display" id="taylorCoefficients">
+<strong>Series Coefficients:</strong><br/>
+                        a₀ = 1<br/>
+                        a₁ = 1<br/>
+                        a₂ = 1/2<br/>
+                        ...
+                    </div>
+</div>
+<div class="visualization-panel">
+<div id="taylorPlot"></div>
+</div>
+</div>
+</div></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="2" data-step-summary="Khám phá thêm các mô phỏng mở rộng, trường hợp đặc biệt và ứng dụng.">
+<div class="lab-card"><div class="tab-content" id="laurent" style="display: none;">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>🌀 Laurent Series Expansion</h3>
+<div class="parameter-control">
+<label>Function:</label>
+<select id="laurentFunction">
+<option value="1/z">1/z</option>
+<option value="1/z^2">1/z²</option>
+<option value="e^(1/z)">e^(1/z)</option>
+<option value="sin(1/z)">sin(1/z)</option>
+<option value="1/(z*(z-1))">1/(z(z-1))</option>
+<option value="z/(z^2-1)">z/(z²-1)</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Singularity Point: <span id="singularityPoint">0</span></label>
+<input id="singularityLocation" max="2" min="-2" step="0.1" type="range" value="0"/>
+</div>
+<div class="parameter-control">
+<label>Laurent Terms: <span id="laurentTermsValue">15</span></label>
+<input id="laurentTerms" max="25" min="5" step="1" type="range" value="15"/>
+</div>
+<button onclick="calculateLaurentSeries()">🔍 Calculate Laurent Series</button>
+<button onclick="identifyResidue()">🎯 Find Residue</button>
+<div class="value-display" id="residueValue">
+                        Residue = a₋₁ = 1
+                    </div>
+<div class="series-display" id="laurentCoefficients">
+<strong>Laurent Coefficients:</strong><br/>
+                        a₋₁ = 1 (residue)<br/>
+                        a₀ = 0<br/>
+                        a₁ = 0<br/>
+                        ...
+                    </div>
+</div>
+<div class="visualization-panel">
+<div id="laurentPlot"></div>
+</div>
+</div>
+</div></div><div class="lab-card"><div class="tab-content" id="convergence" style="display: none;">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>📊 Convergence Analysis</h3>
+<div class="parameter-control">
+<label>Test Function:</label>
+<select id="convergenceFunction">
+<option value="geometric">1/(1-z)</option>
+<option value="exponential">e^z</option>
+<option value="rational">1/(z²+1)</option>
+<option value="branch">√z</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Test Point Distance: <span id="testDistance">0.5</span></label>
+<input id="testRadius" max="3" min="0.1" step="0.1" type="range" value="0.5"/>
+</div>
+<button onclick="analyzeConvergence()">📈 Analyze Convergence</button>
+<button onclick="showRegionOfConvergence()">🗺️ Show Convergence Region</button>
+<div class="value-display" id="convergenceResult">
+                        Series converges for |z| &lt; R
+                    </div>
+<div class="series-display" id="convergenceDetails">
+<strong>Convergence Tests:</strong><br/>
+                        Ratio Test: ...<br/>
+                        Root Test: ...<br/>
+                        Radius: R = ...
+                    </div>
+</div>
+<div class="visualization-panel">
+<div id="convergencePlot"></div>
+</div>
+</div>
+</div></div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 2 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 2 · Thực hành</span>
+        <h1 class="info-title">Chuỗi lũy thừa & Chuỗi Laurent</h1>
+        <p class="info-lead">Khám phá bán kính hội tụ, hình vành khăn hội tụ và phân loại điểm kỳ dị cô lập.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Chuỗi Laurent — khai triển hàm ngay quanh 'hố đen' điểm kỳ dị</h2>
+<p>Chuỗi Taylor chỉ sống được trên đĩa tròn không có điểm cực. Chuỗi Laurent bổ sung các số mũ âm $(z - z_0)^{-n}$ để mô tả chính xác hành vi hàm trên hình vành khăn quanh điểm cực — và hệ số $a_{-1}$ chính là thặng dư!</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Khai triển Laurent của $f(z) = \frac{e^z}{z^2}$ quanh $z = 0$</h2>
+<p>1. $f(z) = \frac{1}{z^2}\left(1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \dots\right) = \frac{1}{z^2} + \frac{1}{z} + \frac{1}{2} + \frac{z}{6} + \dots$<br/>2. Hệ số của $z^{-1}$ là $a_{-1} = 1 \implies \text{Res}(f, 0) = 1$ ngay lập tức!</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="contour_integration.html">Tích phân đường phức</a> → <strong>Trọng tâm: Chuỗi lũy thừa, hình vành khăn &amp; Chuỗi Laurent</strong> → Mở rộng: <a href="complex_integration_applications.html">Ứng dụng Tích phân Phức</a>
+</div><div class="info-sec"><div class="math-explanation">
+<h2>📚 Mathematical Foundation</h2>
+<div class="formula-box">
+<strong>Taylor Series:</strong> $f(z) = \sum_{n=0}^{\infty} \frac{f^{(n)}(a)}{n!}(z-a)^n$ (valid inside radius of convergence)<br/><br/>
+<strong>Laurent Series:</strong> $f(z) = \sum_{n=-\infty}^{\infty} a_n(z-z_0)^n$ (valid in annulus)<br/><br/>
+<strong>Residue:</strong> $\text{Res}(f, z_0) = a_{-1}$ (coefficient of $(z-z_0)^{-1}$ term)
+            </div>
+</div></div><div class="info-sec"><div class="math-explanation">
+<h2>🔬 Applications &amp; Examples</h2>
+<ul>
+<li><strong>Residue Calculus:</strong> Laurent series coefficient a₋₁ gives residue for contour integration</li>
+<li><strong>Singularity Classification:</strong> 
+                    - Removable: no negative powers
+                    - Pole of order n: highest negative power is n
+                    - Essential: infinitely many negative powers
+                </li>
+<li><strong>Complex Analysis:</strong> Study behavior near singular points</li>
+<li><strong>Physics Applications:</strong> Quantum field theory, scattering amplitudes</li>
+<li><strong>Engineering:</strong> Control theory, signal processing, stability analysis</li>
+</ul>
+</div></div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=xZ0S8Ywwc9o" target="_blank" rel="noopener noreferrer">↗ Laurent Series</a></li><li><a href="https://www.youtube.com/watch?v=GFHR2ThSSSY" target="_blank" rel="noopener noreferrer">↗ Complex analysis: Residue calculus</a></li></ul></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 2 · Phân tích chi tiết</span>
+        <h1 class="info-title">Mở rộng — Chuỗi lũy thừa & Chuỗi Laurent</h1>
+        <p class="info-lead">Kiểm chứng trực tiếp các trường hợp nâng cao và liên hệ với lý thuyết nền tảng.</p>
+<div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=xZ0S8Ywwc9o" target="_blank" rel="noopener noreferrer">↗ Laurent Series</a></li><li><a href="https://www.youtube.com/watch?v=GFHR2ThSSSY" target="_blank" rel="noopener noreferrer">↗ Complex analysis: Residue calculus</a></li></ul></div>
+      </div>
+    </aside>
+  </main>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+
+        // Initialize MathJax
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            }
+        };
+
+        let currentTab = 'taylor';
+        
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).style.display = 'block';
+            event.target.classList.add('active');
+            
+            currentTab = tabName;
+            
+            if (tabName === 'taylor') {
+                calculateTaylorSeries();
+            } else if (tabName === 'laurent') {
+                calculateLaurentSeries();
+            } else if (tabName === 'convergence') {
+                analyzeConvergence();
+            }
+        }
+        
+        function calculateTaylorSeries() {
+            const func = document.getElementById('taylorFunction').value;
+            const center = parseFloat(document.getElementById('centerPoint').value);
+            const numTerms = parseInt(document.getElementById('numTerms').value);
+            
+            const coefficients = getTaylorCoefficients(func, center, numTerms);
+            displayTaylorSeries(coefficients, center);
+            plotTaylorApproximation(func, coefficients, center, numTerms);
+        }
+        
+        function getTaylorCoefficients(func, center, numTerms) {
+            const coefficients = [];
+            
+            switch(func) {
+                case 'exp':
+                    for (let n = 0; n < numTerms; n++) {
+                        coefficients.push(1 / factorial(n));
+                    }
+                    break;
+                case 'sin':
+                    for (let n = 0; n < numTerms; n++) {
+                        if (n % 4 === 1) coefficients.push(1 / factorial(n));
+                        else if (n % 4 === 3) coefficients.push(-1 / factorial(n));
+                        else coefficients.push(0);
+                    }
+                    break;
+                case 'cos':
+                    for (let n = 0; n < numTerms; n++) {
+                        if (n % 4 === 0) coefficients.push(1 / factorial(n));
+                        else if (n % 4 === 2) coefficients.push(-1 / factorial(n));
+                        else coefficients.push(0);
+                    }
+                    break;
+                case '1/(1-z)':
+                    for (let n = 0; n < numTerms; n++) {
+                        coefficients.push(1);
+                    }
+                    break;
+                default:
+                    for (let n = 0; n < numTerms; n++) {
+                        coefficients.push(1 / factorial(n));
+                    }
+            }
+            
+            return coefficients;
+        }
+        
+        function factorial(n) {
+            if (n <= 1) return 1;
+            return n * factorial(n - 1);
+        }
+        
+        function displayTaylorSeries(coefficients, center) {
+            let seriesText = '<strong>Taylor Series:</strong><br>';
+            
+            coefficients.forEach((coeff, n) => {
+                if (Math.abs(coeff) > 1e-10) {
+                    const term = formatTerm(coeff, n, center);
+                    seriesText += term + '<br>';
+                }
+            });
+            
+            document.getElementById('taylorCoefficients').innerHTML = seriesText;
+            
+            // Update radius of convergence
+            const func = document.getElementById('taylorFunction').value;
+            let radius = 'R = ∞';
+            
+            if (func === '1/(1-z)') radius = 'R = 1';
+            else if (func === 'log(1+z)') radius = 'R = 1';
+            else if (func === 'sqrt(1+z)') radius = 'R = 1';
+            
+            document.getElementById('taylorRadius').innerHTML = `Radius of Convergence: ${radius}`;
+        }
+        
+        function formatTerm(coeff, n, center) {
+            let term = '';
+            
+            if (n === 0) {
+                term = `a₀ = ${coeff.toFixed(6)}`;
+            } else {
+                term = `a${n} = ${coeff.toFixed(6)}`;
+                if (center !== 0) {
+                    term += ` · (z - ${center})^${n}`;
+                } else {
+                    term += ` · z^${n}`;
+                }
+            }
+            
+            return term;
+        }
+        
+        function plotTaylorApproximation(func, coefficients, center, numTerms) {
+            const points = [];
+            const approximation = [];
+            const exact = [];
+            
+            for (let x = -3; x <= 3; x += 0.1) {
+                points.push(x);
+                
+                // Calculate Taylor approximation
+                let approxValue = 0;
+                for (let n = 0; n < numTerms; n++) {
+                    approxValue += coefficients[n] * Math.pow(x - center, n);
+                }
+                approximation.push(approxValue);
+                
+                // Calculate exact value
+                let exactValue = 0;
+                switch(func) {
+                    case 'exp':
+                        exactValue = Math.exp(x);
+                        break;
+                    case 'sin':
+                        exactValue = Math.sin(x);
+                        break;
+                    case 'cos':
+                        exactValue = Math.cos(x);
+                        break;
+                    case '1/(1-z)':
+                        exactValue = x !== 1 ? 1 / (1 - x) : NaN;
+                        break;
+                    default:
+                        exactValue = Math.exp(x);
+                }
+                exact.push(exactValue);
+            }
+            
+            const traces = [
+                {
+                    x: points,
+                    y: exact,
+                    mode: 'lines',
+                    name: 'Exact Function',
+                    line: {color: '#4fc3f7', width: 3}
+                },
+                {
+                    x: points,
+                    y: approximation,
+                    mode: 'lines',
+                    name: `Taylor (${numTerms} terms)`,
+                    line: {color: '#ff8a65', width: 2, dash: 'dash'}
+                }
+            ];
+            
+            const layout = {
+                title: 'Taylor Series Approximation',
+                xaxis: {title: 'x', gridcolor: 'rgba(255,255,255,0.2)'},
+                yaxis: {title: 'f(x)', gridcolor: 'rgba(255,255,255,0.2)'},
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {color: 'white'}
+            };
+            
+            Plotly.newPlot('taylorPlot', traces, layout, {responsive: true});
+        }
+        
+        function calculateLaurentSeries() {
+            alert('Laurent series calculation - would show expansion around singularities');
+        }
+        
+        function identifyResidue() {
+            alert('Residue identification - would highlight the a₋₁ coefficient');
+        }
+        
+        function analyzeConvergence() {
+            alert('Convergence analysis - would show ratio/root tests and convergence regions');
+        }
+        
+        function animateConvergence() {
+            alert('Animation - would show how series converges as more terms are added');
+        }
+        
+        function showRegionOfConvergence() {
+            alert('Convergence region visualization - would show disk/annulus of convergence');
+        }
+        
+        // Event listeners
+        document.getElementById('taylorFunction').addEventListener('change', calculateTaylorSeries);
+        document.getElementById('centerPoint').addEventListener('input', function() {
+            document.getElementById('expansionPoint').textContent = this.value;
+            calculateTaylorSeries();
+        });
+        document.getElementById('numTerms').addEventListener('input', function() {
+            document.getElementById('numTermsValue').textContent = this.value;
+            calculateTaylorSeries();
+        });
+        
+        // Initialize after ensuring Plotly is loaded
+        function initializeVisualizations() {
+            if (typeof Plotly !== 'undefined') {
+                calculateTaylorSeries();
+            } else {
+                setTimeout(initializeVisualizations, 100);
+            }
+        }
+        
+        // Wait for DOM and scripts to load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeVisualizations);
+        } else {
+            initializeVisualizations();
+        }
+    
+</script>
+  <script src="lab-shell.js"></script>
+</body>
+</html>

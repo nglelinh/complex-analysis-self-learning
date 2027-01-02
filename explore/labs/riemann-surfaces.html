@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mặt Riemann & Hàm đa trị · Khám phá Giải tích Phức</title>
+  <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body class="explore-lab-2pane" data-theme-key="complex-explore-theme">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand"><span class="brand-dot"></span><span>Mặt Riemann & Hàm đa trị</span></span>
+      <nav class="breadcrumb" aria-label="Vị trí"><span>/</span><span class="crumb-current">Interactive Lab</span></nav>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
+
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Mô phỏng tương tác</button>
+    <button type="button" class="chip" role="tab" data-step-target="2"><span class="chip-dot blue"></span> 2. Phân tích & Mở rộng</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/2</span>
+        <span id="lab-step-summary">Điều khiển trực tiếp tham số và quan sát kết quả trực quan cho Mặt Riemann & Hàm đa trị.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Điều khiển trực tiếp tham số và quan sát kết quả trực quan cho Mặt Riemann & Hàm đa trị.">
+<div class="lab-card"><div class="tabs">
+<button class="tab active" onclick="showTab('sqrt')">Square Root</button>
+<button class="tab" onclick="showTab('log')">Logarithm</button>
+<button class="tab" onclick="showTab('algebraic')">Algebraic Functions</button>
+</div></div><div class="lab-card"><div class="tab-content" id="sqrt">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>🌿 Square Root Function</h3>
+<div class="parameter-control">
+<label>Function Type:</label>
+<select id="sqrtFunction">
+<option value="sqrt_z">√z</option>
+<option value="sqrt_z_minus_1">√(z-1)</option>
+<option value="sqrt_z2_minus_1">√(z²-1)</option>
+<option value="sqrt_polynomial">√(z³-z)</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Visualization Mode:</label>
+<select id="visualizationMode">
+<option value="domain_coloring">Domain Coloring</option>
+<option value="3d_surface">3D Surface</option>
+<option value="branch_cuts">Branch Cuts</option>
+<option value="sheets">Multiple Sheets</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Branch Cut Angle: <span id="branchAngleValue">0</span>°</label>
+<input id="branchAngle" max="360" min="0" step="10" type="range" value="0"/>
+</div>
+<button onclick="showBranchPoints()">🎯 Show Branch Points</button>
+<button onclick="animateSheets()">🎬 Animate Sheets</button>
+<button onclick="showMonodromy()">🔄 Show Monodromy</button>
+<div class="branch-info" id="branchPointInfo">
+<strong>Branch Points:</strong><br/>
+                        z = 0 (branch point of order 2)<br/>
+                        z = ∞ (branch point of order 2)
+                    </div>
+<div class="value-display" id="surfaceInfo">
+<strong>Riemann Surface:</strong><br/>
+                        Genus: 0 (sphere)<br/>
+                        Sheets: 2<br/>
+                        Branch points: 2
+                    </div>
+</div>
+<div class="visualization-panel">
+<div id="riemannPlot"></div>
+</div>
+</div>
+</div></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="2" data-step-summary="Khám phá thêm các mô phỏng mở rộng, trường hợp đặc biệt và ứng dụng.">
+<div class="lab-card"><div class="tab-content" id="log" style="display: none;">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>📊 Logarithmic Function</h3>
+<div class="parameter-control">
+<label>Logarithm Type:</label>
+<select id="logFunction">
+<option value="log_z">log(z)</option>
+<option value="log_z_minus_1">log(z-1)</option>
+<option value="log_z_plus_1">log(z+1)</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Number of Sheets: <span id="numSheetsValue">3</span></label>
+<input id="numSheets" max="8" min="2" step="1" type="range" value="3"/>
+</div>
+<div class="branch-info" id="logBranchInfo">
+<strong>Logarithm Properties:</strong><br/>
+                        Branch point: z = 0<br/>
+                        Branch cut: negative real axis<br/>
+                        Infinite sheets (spiral structure)
+                    </div>
+</div>
+<div class="visualization-panel">
+<div id="logPlot"></div>
+</div>
+</div>
+</div></div><div class="lab-card"><div class="tab-content" id="algebraic" style="display: none;">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>🔢 Algebraic Functions</h3>
+<div class="parameter-control">
+<label>Algebraic Function:</label>
+<select id="algebraicFunction">
+<option value="w2_z3_1">w² = z³ + 1</option>
+<option value="w2_z_1_z_1">w² = (z-1)(z+1)</option>
+<option value="w3_z_1">w³ = z - 1</option>
+<option value="elliptic">y² = x³ - x (elliptic curve)</option>
+</select>
+</div>
+<div class="value-display" id="algebraicInfo">
+<strong>Surface Properties:</strong><br/>
+                        Equation: w² = z³ + 1<br/>
+                        Genus: 1<br/>
+                        Compactification: Riemann sphere
+                    </div>
+</div>
+<div class="visualization-panel">
+<div id="algebraicPlot"></div>
+</div>
+</div>
+</div></div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 2 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 2 · Thực hành</span>
+        <h1 class="info-title">Mặt Riemann & Hàm đa trị</h1>
+        <p class="info-lead">Trực quan hóa các nhánh của $\sqrt{z}$ và $\log(z)$ ghép thành mặt Riemann liên tục.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Cầu thang xoắn ốc của Riemann giải quyết hàm đa trị $\sqrt{z}$ và $\ln(z)$</h2>
+<p>Đi một vòng quanh gốc tọa độ, $\sqrt{z}$ không quay về giá trị cũ mà đổi sang $-\sqrt{z}$! Bernhard Riemann đã cắt và dán nhiều tầng mặt phẳng phức thành một bề mặt xoắn ốc liên tục để hàm đa trị trở thành đơn trị trơn tru.</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Hai nhánh của $w = \sqrt{z}$ tại $z = 1$</h2>
+<p>1. Tại $\theta = 0$: $w = e^{i0/2} = +1$. Quay 1 vòng đến $\theta = 2\pi$: $w = e^{i\pi} = -1$ (chuyển sang tờ thứ 2).<br/>2. Quay đủ 2 vòng ($\theta = 4\pi$): $w = e^{i2\pi} = +1$ (trở về tờ ban đầu!).</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="complex_integration_applications.html">Ứng dụng Tích phân Phức</a> → <strong>Trọng tâm: Mặt Riemann, điểm nhánh (Branch Points) &amp; đường cắt nhánh</strong> → Mở rộng: <a href="complex_numbers_audio_fundamentals.html">Số phức trong Âm thanh</a>
+</div><div class="info-sec"><div class="math-explanation">
+<h2>🎨 Mathematical Foundation</h2>
+<p><strong>Riemann Surface:</strong> A connected 1-dimensional complex manifold that provides a natural domain for multi-valued complex functions, making them single-valued.</p>
+<div class="formula-box">
+<strong>Key Concepts:</strong><br/>
+                • <strong>Branch Points:</strong> Points where function values "branch" or split<br/>
+                • <strong>Branch Cuts:</strong> Curves connecting branch points to make function single-valued<br/>
+                • <strong>Sheets:</strong> Multiple copies of complex plane "glued" together<br/>
+                • <strong>Riemann Surface:</strong> Natural domain where multi-valued function becomes single-valued
+            </div>
+</div></div><div class="info-sec"><div class="math-explanation">
+<h2>🔍 Understanding Riemann Surfaces</h2>
+<div class="grid-container">
+<div class="info-box">
+<h4>🌿 Branch Points</h4>
+<p>Points where multiple function values meet - create "ramification" in the surface</p>
+</div>
+<div class="info-box">
+<h4>📏 Branch Cuts</h4>
+<p>Artificial boundaries to make multi-valued functions single-valued</p>
+</div>
+<div class="info-box">
+<h4>📄 Sheets</h4>
+<p>Multiple copies of complex plane connected at branch points</p>
+</div>
+<div class="info-box">
+<h4>🔄 Monodromy</h4>
+<p>How function values change when circling branch points</p>
+</div>
+</div>
+<div class="formula-box">
+<strong>Genus Formula:</strong> For algebraic curve of degree n with δ simple double points:<br/>
+                $g = \frac{(n-1)(n-2)}{2} - δ$<br/><br/>
+<strong>Examples:</strong><br/>
+                • Rational functions: g = 0 (sphere)<br/>
+                • Elliptic curves: g = 1 (torus)<br/>
+                • Hyperelliptic curves: g ≥ 2
+            </div>
+</div></div><div class="info-sec"><div class="math-explanation">
+<h2>🚀 Applications &amp; Significance</h2>
+<ul>
+<li><strong>Complex Analysis:</strong> Natural domain for multi-valued functions</li>
+<li><strong>Algebraic Geometry:</strong> Study of algebraic curves and their properties</li>
+<li><strong>Number Theory:</strong> Elliptic curves, modular forms, L-functions</li>
+<li><strong>Physics:</strong> String theory, quantum field theory, integrable systems</li>
+<li><strong>Topology:</strong> Understanding of 2-dimensional manifolds</li>
+<li><strong>Differential Equations:</strong> Solutions of algebraic differential equations</li>
+</ul>
+<div class="grid-container">
+<div class="info-box">
+<h4>🎯 Uniformization Theorem</h4>
+<p>Every Riemann surface is conformally equivalent to quotient of ℂ, ℂ\{0\}, or unit disk</p>
+</div>
+<div class="info-box">
+<h4>🌐 Moduli Spaces</h4>
+<p>Parameter spaces classifying Riemann surfaces of given genus</p>
+</div>
+</div>
+</div></div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=hh-q1q4bmBo" target="_blank" rel="noopener noreferrer">↗ The Idea of a Riemann Surface</a></li><li><a href="https://www.youtube.com/watch?v=i_7Y52pXMnw" target="_blank" rel="noopener noreferrer">↗ Complex analysis: Holomorphic functions</a></li></ul></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 2 · Phân tích chi tiết</span>
+        <h1 class="info-title">Mở rộng — Mặt Riemann & Hàm đa trị</h1>
+        <p class="info-lead">Kiểm chứng trực tiếp các trường hợp nâng cao và liên hệ với lý thuyết nền tảng.</p>
+<div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=hh-q1q4bmBo" target="_blank" rel="noopener noreferrer">↗ The Idea of a Riemann Surface</a></li><li><a href="https://www.youtube.com/watch?v=i_7Y52pXMnw" target="_blank" rel="noopener noreferrer">↗ Complex analysis: Holomorphic functions</a></li></ul></div>
+      </div>
+    </aside>
+  </main>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+
+        // Initialize MathJax
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            }
+        };
+
+        let currentTab = 'sqrt';
+        
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            currentTab = tabName;
+            
+            if (tabName === 'sqrt') {
+                visualizeSqrtSurface();
+            } else if (tabName === 'log') {
+                visualizeLogSurface();
+            } else if (tabName === 'algebraic') {
+                visualizeAlgebraicSurface();
+            }
+        }
+        
+        function visualizeSqrtSurface() {
+            const func = document.getElementById('sqrtFunction').value;
+            const mode = document.getElementById('visualizationMode').value;
+            const angle = parseInt(document.getElementById('branchAngle').value);
+            
+            // Update branch point information
+            let branchInfo = '';
+            let surfaceInfo = '';
+            
+            switch(func) {
+                case 'sqrt_z':
+                    branchInfo = 'Branch Points:<br>z = 0 (order 2)<br>z = ∞ (order 2)';
+                    surfaceInfo = 'Riemann Surface:<br>Genus: 0 (sphere)<br>Sheets: 2<br>Branch points: 2';
+                    break;
+                case 'sqrt_z_minus_1':
+                    branchInfo = 'Branch Points:<br>z = 1 (order 2)<br>z = ∞ (order 2)';
+                    surfaceInfo = 'Riemann Surface:<br>Genus: 0 (sphere)<br>Sheets: 2<br>Branch points: 2';
+                    break;
+                case 'sqrt_z2_minus_1':
+                    branchInfo = 'Branch Points:<br>z = ±1 (order 2)<br>z = ∞ (order 2)';
+                    surfaceInfo = 'Riemann Surface:<br>Genus: 0 (sphere)<br>Sheets: 2<br>Branch points: 3';
+                    break;
+                case 'sqrt_polynomial':
+                    branchInfo = 'Branch Points:<br>z = 0, ±1 (order 2)<br>z = ∞ (order 2)';
+                    surfaceInfo = 'Riemann Surface:<br>Genus: 1 (torus)<br>Sheets: 2<br>Branch points: 4';
+                    break;
+            }
+            
+            document.getElementById('branchPointInfo').innerHTML = branchInfo;
+            document.getElementById('surfaceInfo').innerHTML = surfaceInfo;
+            
+            plotRiemannSurface(func, mode, angle);
+        }
+        
+        function plotRiemannSurface(func, mode, angle) {
+            // Generate complex plane grid
+            const resolution = 50;
+            const range = 3;
+            const step = (2 * range) / resolution;
+            
+            const x = [];
+            const y = [];
+            const z1 = []; // First sheet
+            const z2 = []; // Second sheet
+            
+            for (let i = 0; i < resolution; i++) {
+                const xRow = [];
+                const yRow = [];
+                const z1Row = [];
+                const z2Row = [];
+                
+                for (let j = 0; j < resolution; j++) {
+                    const real = -range + i * step;
+                    const imag = -range + j * step;
+                    
+                    xRow.push(real);
+                    yRow.push(imag);
+                    
+                    // Calculate square root with branch cut consideration
+                    const r = Math.sqrt(real * real + imag * imag);
+                    let theta = Math.atan2(imag, real);
+                    
+                    // Adjust for branch cut angle
+                    const cutAngle = (angle * Math.PI) / 180;
+                    if (theta - cutAngle < -Math.PI) theta += 2 * Math.PI;
+                    if (theta - cutAngle >= Math.PI) theta -= 2 * Math.PI;
+                    
+                    const sqrtR = Math.sqrt(r);
+                    
+                    // First sheet: principal value
+                    const theta1 = theta / 2;
+                    z1Row.push(sqrtR * Math.cos(theta1));
+                    
+                    // Second sheet: add π to argument
+                    const theta2 = (theta + 2 * Math.PI) / 2;
+                    z2Row.push(sqrtR * Math.cos(theta2));
+                }
+                
+                x.push(xRow);
+                y.push(yRow);
+                z1.push(z1Row);
+                z2.push(z2Row);
+            }
+            
+            let traces = [];
+            
+            if (mode === '3d_surface') {
+                traces = [
+                    {
+                        z: z1,
+                        x: x[0],
+                        y: y.map(row => row[0]),
+                        type: 'surface',
+                        name: 'Sheet 1',
+                        colorscale: 'Blues',
+                        opacity: 0.8
+                    },
+                    {
+                        z: z2,
+                        x: x[0],
+                        y: y.map(row => row[0]),
+                        type: 'surface',
+                        name: 'Sheet 2',
+                        colorscale: 'Reds',
+                        opacity: 0.8
+                    }
+                ];
+                
+                const layout = {
+                    title: 'Riemann Surface of √z',
+                    scene: {
+                        xaxis: {title: 'Real'},
+                        yaxis: {title: 'Imaginary'},
+                        zaxis: {title: 'Function Value'},
+                        bgcolor: 'rgba(0,0,0,0)'
+                    },
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    font: {color: 'white'}
+                };
+                
+                Plotly.newPlot('riemannPlot', traces, layout, {responsive: true});
+            } else {
+                // Domain coloring or other 2D visualization
+                traces = [{
+                    z: z1,
+                    x: x[0],
+                    y: y.map(row => row[0]),
+                    type: 'heatmap',
+                    colorscale: 'RdYlBu',
+                    showscale: true
+                }];
+                
+                // Add branch cut line
+                const cutX = [];
+                const cutY = [];
+                for (let r = 0; r <= range; r += 0.1) {
+                    cutX.push(r * Math.cos((angle * Math.PI) / 180 + Math.PI));
+                    cutY.push(r * Math.sin((angle * Math.PI) / 180 + Math.PI));
+                }
+                
+                traces.push({
+                    x: cutX,
+                    y: cutY,
+                    mode: 'lines',
+                    type: 'scatter',
+                    name: 'Branch Cut',
+                    line: {color: 'red', width: 3}
+                });
+                
+                const layout = {
+                    title: 'Riemann Surface Projection',
+                    xaxis: {title: 'Real', range: [-range, range]},
+                    yaxis: {title: 'Imaginary', range: [-range, range]},
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    font: {color: 'white'},
+                    aspectratio: {x: 1, y: 1}
+                };
+                
+                Plotly.newPlot('riemannPlot', traces, layout, {responsive: true});
+            }
+        }
+        
+        function showBranchPoints() {
+            alert('Branch Points: Shows the special points where the Riemann surface branches');
+        }
+        
+        function animateSheets() {
+            alert('Animation: Would show how multiple sheets connect at branch points');
+        }
+        
+        function showMonodromy() {
+            alert('Monodromy: Shows how function values change when going around branch points');
+        }
+        
+        function visualizeLogSurface() {
+            alert('Logarithm Riemann Surface: Infinite spiral structure');
+        }
+        
+        function visualizeAlgebraicSurface() {
+            alert('Algebraic Function Surfaces: Higher genus surfaces from polynomial equations');
+        }
+        
+        // Event listeners
+        document.getElementById('sqrtFunction').addEventListener('change', visualizeSqrtSurface);
+        document.getElementById('visualizationMode').addEventListener('change', visualizeSqrtSurface);
+        document.getElementById('branchAngle').addEventListener('input', function() {
+            document.getElementById('branchAngleValue').textContent = this.value;
+            visualizeSqrtSurface();
+        });
+        
+        // Initialize after ensuring Plotly is loaded
+        function initializeVisualizations() {
+            if (typeof Plotly !== 'undefined') {
+                visualizeSqrtSurface();
+            } else {
+                setTimeout(initializeVisualizations, 100);
+            }
+        }
+        
+        // Wait for DOM and scripts to load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeVisualizations);
+        } else {
+            initializeVisualizations();
+        }
+    
+</script>
+  <script src="lab-shell.js"></script>
+</body>
+</html>

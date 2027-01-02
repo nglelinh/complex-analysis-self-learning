@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tích phân đường & Định lý Cauchy · Khám phá Giải tích Phức</title>
+  <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body class="explore-lab-2pane" data-theme-key="complex-explore-theme">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand"><span class="brand-dot"></span><span>Tích phân đường & Định lý Cauchy</span></span>
+      <nav class="breadcrumb" aria-label="Vị trí"><span>/</span><span class="crumb-current">Interactive Lab</span></nav>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
+
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Phòng thí nghiệm tương tác</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/1</span>
+        <span id="lab-step-summary">Thay đổi tham số và quan sát kết quả trực quan cho Tích phân đường & Định lý Cauchy.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Thay đổi tham số và quan sát kết quả trực quan cho Tích phân đường & Định lý Cauchy.">
+<div class="lab-card"><div class="math-explanation">
+<h2>🎯 Mathematical Foundation</h2>
+<p><strong>Cauchy's Residue Theorem:</strong> For a simple closed contour C and function f(z) with isolated singularities inside C:</p>
+<div class="formula-box">
+                $$\oint_C f(z) \, dz = 2\pi i \sum \text{Res}(f, z_k)$$
+                <br/><br/>
+<strong>Residue at Simple Pole:</strong> \(\text{Res}(f, a) = \lim_{z \to a} (z-a)f(z)\)<br/>
+<strong>Residue at Pole of Order n:</strong> \(\text{Res}(f, a) = \frac{1}{(n-1)!} \lim_{z \to a} \frac{d^{n-1}}{dz^{n-1}}[(z-a)^n f(z)]\)
+            </div>
+<div class="interactive-grid">
+<div class="controls-panel">
+<div class="parameter-control">
+<label>Function f(z):</label>
+<select id="functionSelect">
+<option value="1/(z-1)">1 / (z - 1)</option>
+<option value="1/(z^2+1)">1 / (z² + 1)</option>
+<option value="1/((z-1)(z+1))">1 / ((z - 1)(z + 1))</option>
+<option value="e^z/z">e^z / z</option>
+<option value="sin(z)/z^2">sin(z) / z²</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Contour Shape:</label>
+<select id="contourType">
+<option value="circle">Circle</option>
+<option value="rectangle">Rectangle</option>
+<option value="custom">Custom Path</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Contour Radius: <span id="radiusValue">2</span></label>
+<input id="contourRadius" max="4" min="0.5" step="0.1" type="range" value="2"/>
+</div>
+<div class="parameter-control">
+<label>Number of Steps: <span id="stepsValue">100</span></label>
+<input id="integrationSteps" max="500" min="50" step="10" type="range" value="100"/>
+</div>
+<button onclick="animateIntegration()">🎬 Animate Integration</button>
+<button onclick="calculateInstantly()">⚡ Calculate Instantly</button>
+<div class="calculation-box" id="integralResult">
+<div><strong>Contour Integral:</strong></div>
+<div id="integralValue">∮ f(z) dz = 2πi</div>
+</div>
+<div class="pole-list" id="polesList">
+<strong>Poles inside contour:</strong>
+<div id="polesInside">z = 1 (simple pole)</div>
+</div>
+<div class="residue-info" id="residueCalculation">
+<strong>Residue Calculation:</strong>
+<div id="residueSteps">Res(f, 1) = lim[z→1] (z-1)·1/(z-1) = 1</div>
+</div>
+</div>
+<div class="visualization-panel">
+<div id="contourPlot"></div>
+</div>
+</div>
+</div></div><div class="lab-card"><div class="tab-content" id="residues">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>🔍 Residue Analysis</h3>
+<div class="function-selector">
+<label>Function for Residue Analysis:</label>
+<select id="residueFunction">
+<option value="1/(z^2+1)">1/(z²+1)</option>
+<option value="z/(z^2-1)²">z/(z²-1)²</option>
+<option value="e^z/(z^3)">e^z/z³</option>
+<option value="sin(z)/z^2">sin(z)/z²</option>
+<option value="1/(z*(z-1)^2)">1/(z(z-1)²)</option>
+<option value="cot(z)">cot(z)</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Select Pole to Analyze:</label>
+<select id="poleSelect">
+<option value="0">All Poles</option>
+</select>
+</div>
+<button onclick="calculateAllResidues()">🧮 Calculate All Residues</button>
+<button onclick="showLaurentSeries()">📊 Show Laurent Series</button>
+<div class="calculation-box" id="residueResults">
+<div><strong>Residue Results:</strong></div>
+<div id="allResidues">Computing...</div>
+</div>
+<div class="step-animation" id="calculationSteps">
+<div><strong>Step-by-step calculation:</strong></div>
+<div id="stepByStep">Select a function to see detailed steps</div>
+</div>
+</div>
+<div class="visualization-panel">
+<div id="residuePlot"></div>
+</div>
+</div>
+</div></div><div class="lab-card"><div class="tab-content" id="applications">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>🌍 Real Integral Applications</h3>
+<div class="function-selector">
+<label>Real Integral to Evaluate:</label>
+<select id="realIntegralSelect">
+<option value="1/(x^2+1)">∫₋∞^∞ 1/(x²+1) dx</option>
+<option value="x^2/(x^4+1)">∫₋∞^∞ x²/(x⁴+1) dx</option>
+<option value="cos(x)/(x^2+1)">∫₋∞^∞ cos(x)/(x²+1) dx</option>
+<option value="sin(x)/x">∫₀^∞ sin(x)/x dx</option>
+<option value="1/(x^2+a^2)">∫₋∞^∞ 1/(x²+a²) dx</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Parameter a (if applicable): <span id="parameterValue">1</span></label>
+<input id="parameter" max="5" min="0.1" step="0.1" type="range" value="1"/>
+</div>
+<button onclick="solveRealIntegral()">🎯 Solve Using Residues</button>
+<button onclick="showContourChoice()">🗺️ Show Contour Choice</button>
+<div class="calculation-box" id="realIntegralResult">
+<div><strong>Real Integral Value:</strong></div>
+<div id="realValue">∫₋∞^∞ 1/(x²+1) dx = π</div>
+</div>
+<div class="step-animation" id="solutionMethod">
+<div><strong>Solution Method:</strong></div>
+<div id="methodSteps">
+                            1. Choose appropriate contour<br/>
+                            2. Apply residue theorem<br/>
+                            3. Take limit as contour → real axis
+                        </div>
+</div>
+</div>
+<div class="visualization-panel">
+<div id="realIntegralPlot"></div>
+</div>
+</div>
+</div></div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 1 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 1 · Thực hành & Lý thuyết</span>
+        <h1 class="info-title">Tích phân đường & Định lý Cauchy</h1>
+        <p class="info-lead">Tính tích phân dọc đường cong đóng trên mặt phẳng phức và kiểm chứng công thức tích phân Cauchy.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Tích phân đường kín chỉ quan tâm bên trong vòng dây 'bắt' được những điểm cực nào!</h2>
+<p>Định lý Thặng dư Cauchy biến phép tính tích phân đường phức tạp thành bài toán đếm các điểm cực (poles) nằm bên trong đường cong $C$: $\oint_C f(z)dz = 2\pi i \sum \text{Res}(f, z_k)$. Bạn có thể uốn méo đường cong tùy ý miễn không vượt qua điểm cực!</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: $\oint_{|z|=R} \frac{dz}{z - 1}$ khi $R = 0{,}5$ vs $R = 2$</h2>
+<p>1. Khi $R = 0{,}5$: điểm cực $z = 1$ nằm ngoài đường tròn ⇒ tích phân bằng $0$.<br/>2. Khi $R = 2$: điểm cực $z = 1$ nằm trong đường tròn với $\text{Res} = 1 \implies$ tích phân nhảy vọt lên $2\pi i$!</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="conformal_mappings.html">Ánh xạ bảo giác</a> → <strong>Trọng tâm: Tích phân đường phức &amp; Định lý Thặng dư Cauchy</strong> → Mở rộng: <a href="power_series_laurent.html">Chuỗi Laurent</a>
+</div><div class="info-sec"><div class="math-explanation">
+<h2>🚀 Applications &amp; Examples</h2>
+<div class="grid-container">
+<div class="info-box">
+<h4>🔬 Physics Applications</h4>
+<p>Quantum field theory, scattering amplitudes, Feynman diagrams</p>
+</div>
+<div class="info-box">
+<h4>⚡ Engineering</h4>
+<p>Control theory, signal processing, inverse Laplace transforms</p>
+</div>
+<div class="info-box">
+<h4>📊 Statistics</h4>
+<p>Characteristic functions, moment generating functions</p>
+</div>
+<div class="info-box">
+<h4>🌊 Fluid Dynamics</h4>
+<p>Complex potential, conformal mapping applications</p>
+</div>
+</div>
+<div class="formula-box">
+<strong>Common Techniques:</strong><br/>
+                • <strong>Jordan's Lemma:</strong> For integrals over semicircles<br/>
+                • <strong>Keyhole Contour:</strong> For branch cuts and logarithmic integrals<br/>
+                • <strong>Rectangular Contour:</strong> For periodic functions<br/>
+                • <strong>Indented Contour:</strong> For poles on the real axis
+            </div>
+</div></div><div class="info-sec"><div class="math-explanation">
+<h2>🌀 Animation: Visualizing Contour Integration</h2>
+<p>
+                The animation feature visually demonstrates how contour integration works in the complex plane. As the integration point moves along the chosen contour (such as a circle or rectangle), you can see how the function value <em>f(z)</em> and the differential <em>dz</em> combine to produce the total integral.
+            </p>
+<p>
+<strong>What does the animation show?</strong><br/>
+                • The path traced by the contour in the complex plane.<br/>
+                • The contribution of each small segment <em>f(z)dz</em> to the total integral.<br/>
+                • How poles (singularities) inside the contour affect the result via the residue theorem.<br/>
+                • The accumulation of the integral as you move around the contour.
+            </p>
+<p>
+<strong>Why is this useful?</strong><br/>
+                • It helps you build intuition for how complex integrals are computed.<br/>
+                • You can see the direct connection between the geometry of the contour and the analytic properties of the function.<br/>
+                • It makes the abstract residue theorem concrete and visual.
+            </p>
+<p>
+                Try running the animation to see step-by-step how the integral is built up, and how the residues of poles inside the contour determine the final value!
+            </p>
+</div></div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=2aGYAjjob9E" target="_blank" rel="noopener noreferrer">↗ Complex analysis: Cauchy's theorem</a></li><li><a href="https://www.youtube.com/watch?v=GFHR2ThSSSY" target="_blank" rel="noopener noreferrer">↗ Complex analysis: Residue calculus</a></li></ul></div>
+      </div>
+    </aside>
+  </main>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+
+        // Initialize MathJax
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            }
+        };
+
+        let currentAnimation = null;
+        let animationStep = 0;
+        
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Update relevant visualizations
+            if (tabName === 'basic') {
+                updateContourVisualization();
+            } else if (tabName === 'residues') {
+                updateResidueAnalysis();
+            } else if (tabName === 'applications') {
+                updateRealIntegralVisualization();
+            }
+        }
+        
+        // Function definitions for complex analysis
+        function getFunctionInfo(funcType) {
+            const functions = {
+                'simple_pole': {
+                    formula: '1/(z-1)',
+                    poles: [{z: {real: 1, imag: 0}, order: 1, residue: 1}],
+                    description: 'Simple pole at z = 1'
+                },
+                'double_pole': {
+                    formula: '1/(z-1)²',
+                    poles: [{z: {real: 1, imag: 0}, order: 2, residue: 1}],
+                    description: 'Double pole at z = 1'
+                },
+                'multiple_poles': {
+                    formula: '1/((z-1)(z+1))',
+                    poles: [
+                        {z: {real: 1, imag: 0}, order: 1, residue: 0.5},
+                        {z: {real: -1, imag: 0}, order: 1, residue: -0.5}
+                    ],
+                    description: 'Simple poles at z = ±1'
+                },
+                'polynomial': {
+                    formula: 'z² + 1',
+                    poles: [],
+                    description: 'No poles (entire function)'
+                },
+                'rational': {
+                    formula: 'z/(z²+1)',
+                    poles: [
+                        {z: {real: 0, imag: 1}, order: 1, residue: {real: 0, imag: 0.5}},
+                        {z: {real: 0, imag: -1}, order: 1, residue: {real: 0, imag: -0.5}}
+                    ],
+                    description: 'Simple poles at z = ±i'
+                }
+            };
+            
+            return functions[funcType] || functions['simple_pole'];
+        }
+        
+        function evaluateFunction(funcType, z) {
+            const {real: x, imag: y} = z;
+            
+            switch(funcType) {
+                case 'simple_pole':
+                    const denom1 = (x - 1) * (x - 1) + y * y;
+                    return {
+                        real: (x - 1) / denom1,
+                        imag: -y / denom1
+                    };
+                    
+                case 'double_pole':
+                    const denom2 = Math.pow((x - 1) * (x - 1) + y * y, 2);
+                    const num_real = (x - 1) * (x - 1) - y * y;
+                    const num_imag = 2 * (x - 1) * y;
+                    return {
+                        real: num_real / denom2,
+                        imag: -num_imag / denom2
+                    };
+                    
+                case 'multiple_poles':
+                    const denom3 = ((x - 1) * (x - 1) + y * y) * ((x + 1) * (x + 1) + y * y);
+                    return {
+                        real: ((x - 1) * (x + 1) + y * y) / denom3,
+                        imag: -y * (2 * x) / denom3
+                    };
+                    
+                case 'polynomial':
+                    return {
+                        real: x * x - y * y + 1,
+                        imag: 2 * x * y
+                    };
+                    
+                case 'rational':
+                    const denom4 = (x * x + y * y + 1) * (x * x + y * y + 1) - 4 * y * y;
+                    return {
+                        real: x * (x * x - y * y + 1) / denom4,
+                        imag: y * (x * x - y * y - 1) / denom4
+                    };
+                    
+                default:
+                    return {real: 0, imag: 0};
+            }
+        }
+        
+        function generateContour(type, radius, steps) {
+            const contour = [];
+            
+            if (type === 'circle') {
+                for (let i = 0; i <= steps; i++) {
+                    const theta = (2 * Math.PI * i) / steps;
+                    contour.push({
+                        real: radius * Math.cos(theta),
+                        imag: radius * Math.sin(theta)
+                    });
+                }
+            } else if (type === 'rectangle') {
+                const half = radius;
+                // Bottom edge
+                for (let i = 0; i <= steps / 4; i++) {
+                    contour.push({
+                        real: -half + (2 * half * i) / (steps / 4),
+                        imag: -half
+                    });
+                }
+                // Right edge
+                for (let i = 1; i <= steps / 4; i++) {
+                    contour.push({
+                        real: half,
+                        imag: -half + (2 * half * i) / (steps / 4)
+                    });
+                }
+                // Top edge
+                for (let i = 1; i <= steps / 4; i++) {
+                    contour.push({
+                        real: half - (2 * half * i) / (steps / 4),
+                        imag: half
+                    });
+                }
+                // Left edge
+                for (let i = 1; i < steps / 4; i++) {
+                    contour.push({
+                        real: -half,
+                        imag: half - (2 * half * i) / (steps / 4)
+                    });
+                }
+            }
+            
+            return contour;
+        }
+        
+        function calculateContourIntegral(funcType, contour) {
+            let integral = {real: 0, imag: 0};
+            
+            for (let i = 0; i < contour.length - 1; i++) {
+                const z1 = contour[i];
+                const z2 = contour[i + 1];
+                
+                // Midpoint rule for approximation
+                const zmid = {
+                    real: (z1.real + z2.real) / 2,
+                    imag: (z1.imag + z2.imag) / 2
+                };
+                
+                const fVal = evaluateFunction(funcType, zmid);
+                const dz = {
+                    real: z2.real - z1.real,
+                    imag: z2.imag - z1.imag
+                };
+                
+                // Complex multiplication: f(z) * dz
+                const product = {
+                    real: fVal.real * dz.real - fVal.imag * dz.imag,
+                    imag: fVal.real * dz.imag + fVal.imag * dz.real
+                };
+                
+                integral.real += product.real;
+                integral.imag += product.imag;
+            }
+            
+            return integral;
+        }
+        
+        function updateContourVisualization() {
+            const funcType = document.getElementById('functionSelect').value;
+            const contourType = document.getElementById('contourType').value;
+            const radius = parseFloat(document.getElementById('contourRadius').value);
+            const steps = parseInt(document.getElementById('integrationSteps').value);
+            
+            const contour = generateContour(contourType, radius, steps);
+            const funcInfo = getFunctionInfo(funcType);
+            
+            // Calculate integral
+            const integral = calculateContourIntegral(funcType, contour);
+            
+            // Update displays
+            document.getElementById('integralValue').innerHTML = 
+                `∮ f(z) dz = ${integral.real.toFixed(3)} + ${integral.imag.toFixed(3)}i`;
+            
+            // Check which poles are inside contour
+            const polesInside = funcInfo.poles.filter(pole => {
+                const distance = Math.sqrt(pole.z.real * pole.z.real + pole.z.imag * pole.z.imag);
+                return distance < radius;
+            });
+            
+            document.getElementById('polesInside').innerHTML = 
+                polesInside.length > 0 ? 
+                polesInside.map(pole => `z = ${pole.z.real} + ${pole.z.imag}i (order ${pole.order})`).join('<br>') :
+                'No poles inside contour';
+            
+            // Calculate residues
+            let totalResidue = {real: 0, imag: 0};
+            let residueText = '';
+            
+            polesInside.forEach(pole => {
+                if (typeof pole.residue === 'number') {
+                    totalResidue.real += pole.residue;
+                    residueText += `Res(f, ${pole.z.real} + ${pole.z.imag}i) = ${pole.residue}<br>`;
+                } else {
+                    totalResidue.real += pole.residue.real;
+                    totalResidue.imag += pole.residue.imag;
+                    residueText += `Res(f, ${pole.z.real} + ${pole.z.imag}i) = ${pole.residue.real} + ${pole.residue.imag}i<br>`;
+                }
+            });
+            
+            const theoretical = {
+                real: -2 * Math.PI * totalResidue.imag,
+                imag: 2 * Math.PI * totalResidue.real
+            };
+            
+            residueText += `<br>By Residue Theorem: 2πi × Σ Residues = ${theoretical.real.toFixed(3)} + ${theoretical.imag.toFixed(3)}i`;
+            
+            document.getElementById('residueSteps').innerHTML = residueText;
+            
+            plotContourIntegration(contour, funcInfo.poles, radius);
+        }
+        
+        function plotContourIntegration(contour, poles, radius) {
+            const traces = [];
+            
+            // Plot contour
+            const contourX = contour.map(p => p.real);
+            const contourY = contour.map(p => p.imag);
+            
+            traces.push({
+                x: contourX,
+                y: contourY,
+                mode: 'lines+markers',
+                type: 'scatter',
+                name: 'Integration Contour',
+                line: {color: '#4fc3f7', width: 3},
+                marker: {size: 4, color: '#4fc3f7'}
+            });
+            
+            // Plot poles
+            poles.forEach((pole, index) => {
+                const distance = Math.sqrt(pole.z.real * pole.z.real + pole.z.imag * pole.z.imag);
+                const isInside = distance < radius;
+                
+                traces.push({
+                    x: [pole.z.real],
+                    y: [pole.z.imag],
+                    mode: 'markers',
+                    type: 'scatter',
+                    name: `Pole ${index + 1} (${isInside ? 'inside' : 'outside'})`,
+                    marker: {
+                        size: 12,
+                        color: isInside ? '#4caf50' : '#f44336',
+                        symbol: pole.order === 1 ? 'x' : 'square'
+                    }
+                });
+            });
+            
+            // Add origin and axes
+            traces.push({
+                x: [-radius*1.5, radius*1.5],
+                y: [0, 0],
+                mode: 'lines',
+                type: 'scatter',
+                line: {color: 'rgba(255,255,255,0.3)', width: 1},
+                showlegend: false
+            });
+            
+            traces.push({
+                x: [0, 0],
+                y: [-radius*1.5, radius*1.5],
+                mode: 'lines',
+                type: 'scatter',
+                line: {color: 'rgba(255,255,255,0.3)', width: 1},
+                showlegend: false
+            });
+            
+            const layout = {
+                title: 'Contour Integration in Complex Plane',
+                xaxis: {
+                    title: 'Real Axis',
+                    range: [-radius*1.5, radius*1.5],
+                    gridcolor: 'rgba(255,255,255,0.2)'
+                },
+                yaxis: {
+                    title: 'Imaginary Axis',
+                    range: [-radius*1.5, radius*1.5],
+                    gridcolor: 'rgba(255,255,255,0.2)'
+                },
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {color: 'white'},
+                aspectratio: {x: 1, y: 1}
+            };
+            
+            Plotly.newPlot('contourPlot', traces, layout, {responsive: true});
+        }
+        
+        function animateIntegration() {
+            // Implementation for step-by-step animation
+            alert('Animation feature - would show step-by-step integration around contour');
+        }
+        
+        function calculateInstantly() {
+            updateContourVisualization();
+        }
+        
+        function updateResidueAnalysis() {
+            // Placeholder for residue analysis tab
+            const func = document.getElementById('residueFunction').value;
+            document.getElementById('allResidues').innerHTML = `Analyzing function: ${func}`;
+        }
+        
+        function calculateAllResidues() {
+            alert('Calculate all residues for the selected function');
+        }
+        
+        function showLaurentSeries() {
+            alert('Show Laurent series expansion around selected pole');
+        }
+        
+        function updateRealIntegralVisualization() {
+            // Placeholder for real integral applications
+            const integral = document.getElementById('realIntegralSelect').value;
+            document.getElementById('realValue').innerHTML = `Evaluating: ${integral}`;
+        }
+        
+        function solveRealIntegral() {
+            const integralType = document.getElementById('realIntegralSelect').value;
+            const param = parseFloat(document.getElementById('parameter').value);
+            
+            let result = '';
+            
+            switch(integralType) {
+                case '1/(x^2+1)':
+                    result = '∫₋∞^∞ 1/(x²+1) dx = π';
+                    break;
+                case '1/(x^2+a^2)':
+                    result = `∫₋∞^∞ 1/(x²+${param}²) dx = π/${param}`;
+                    break;
+                default:
+                    result = 'Computing using residue theorem...';
+            }
+            
+            document.getElementById('realValue').innerHTML = result;
+        }
+        
+        function showContourChoice() {
+            alert('Show how to choose appropriate contour for real integral evaluation');
+        }
+        
+        // Event listeners
+        const functionSelectElem = document.getElementById('functionSelect');
+        if (functionSelectElem) {
+            functionSelectElem.addEventListener('change', updateContourVisualization);
+        }
+        const contourTypeElem = document.getElementById('contourType');
+        if (contourTypeElem) {
+            contourTypeElem.addEventListener('change', updateContourVisualization);
+        }
+        const contourRadiusElem = document.getElementById('contourRadius');
+        if (contourRadiusElem) {
+            contourRadiusElem.addEventListener('input', function() {
+                document.getElementById('radiusValue').textContent = this.value;
+                updateContourVisualization();
+            });
+        }
+        const integrationStepsElem = document.getElementById('integrationSteps');
+        if (integrationStepsElem) {
+            integrationStepsElem.addEventListener('input', function() {
+                document.getElementById('stepsValue').textContent = this.value;
+                updateContourVisualization();
+            });
+        }
+        const parameterElem = document.getElementById('parameter');
+        if (parameterElem) {
+            parameterElem.addEventListener('input', function() {
+                document.getElementById('parameterValue').textContent = this.value;
+                if (document.getElementById('applications') && document.getElementById('applications').classList.contains('active')) {
+                    updateRealIntegralVisualization();
+                }
+            });
+        }
+        
+        // Initialize after ensuring Plotly is loaded
+        function initializeVisualizations() {
+            if (typeof Plotly !== 'undefined') {
+                updateContourVisualization();
+            } else {
+                setTimeout(initializeVisualizations, 100);
+            }
+        }
+        
+        // Wait for DOM and scripts to load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeVisualizations);
+        } else {
+            initializeVisualizations();
+        }
+    
+</script>
+  <script src="lab-shell.js"></script>
+</body>
+</html>

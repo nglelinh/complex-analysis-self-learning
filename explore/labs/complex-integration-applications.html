@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Định lý Thặng dư & Ứng dụng · Khám phá Giải tích Phức</title>
+  <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body class="explore-lab-2pane" data-theme-key="complex-explore-theme">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand"><span class="brand-dot"></span><span>Định lý Thặng dư & Ứng dụng</span></span>
+      <nav class="breadcrumb" aria-label="Vị trí"><span>/</span><span class="crumb-current">Interactive Lab</span></nav>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
+
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Mô phỏng tương tác</button>
+    <button type="button" class="chip" role="tab" data-step-target="2"><span class="chip-dot blue"></span> 2. Phân tích & Mở rộng</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/2</span>
+        <span id="lab-step-summary">Điều khiển trực tiếp tham số và quan sát kết quả trực quan cho Định lý Thặng dư & Ứng dụng.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Điều khiển trực tiếp tham số và quan sát kết quả trực quan cho Định lý Thặng dư & Ứng dụng.">
+<div class="lab-card"><div class="tabs">
+<button class="tab active" onclick="showTab('electrical')">Electrical Circuits</button>
+<button class="tab" onclick="showTab('signals')">Signal Processing</button>
+<button class="tab" onclick="showTab('control')">Control Systems</button>
+<button class="tab" onclick="showTab('fluids')">Fluid Dynamics</button>
+</div></div><div class="lab-card"><div class="tab-content active" id="electrical">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>⚡ AC Circuit Analysis</h3>
+<div class="parameter-control">
+<label>Circuit Type:</label>
+<select id="circuitType">
+<option value="rlc_series">RLC Series Circuit</option>
+<option value="rlc_parallel">RLC Parallel Circuit</option>
+<option value="filter_lowpass">Low-pass Filter</option>
+<option value="filter_highpass">High-pass Filter</option>
+<option value="resonant">Resonant Circuit</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Resistance R (Ω): <span id="resistanceValue">100</span></label>
+<input id="resistance" max="1000" min="10" step="10" type="range" value="100"/>
+</div>
+<div class="parameter-control">
+<label>Inductance L (mH): <span id="inductanceValue">10</span></label>
+<input id="inductance" max="100" min="1" step="1" type="range" value="10"/>
+</div>
+<div class="parameter-control">
+<label>Capacitance C (μF): <span id="capacitanceValue">1</span></label>
+<input id="capacitance" max="10" min="0.1" step="0.1" type="range" value="1"/>
+</div>
+<div class="parameter-control">
+<label>Frequency (Hz): <span id="frequencyValue">1000</span></label>
+<input id="frequency" max="10000" min="10" step="10" type="range" value="1000"/>
+</div>
+<button onclick="calculateImpedance()">🧮 Calculate Impedance</button>
+<button onclick="plotFrequencyResponse()">📊 Frequency Response</button>
+<div class="value-display" id="impedanceResult">
+<strong>Complex Impedance:</strong><br/>
+                        Z = 100 + 62.8j Ω<br/>
+                        |Z| = 118.3 Ω<br/>
+                        ∠Z = 32.1°
+                    </div>
+<div class="value-display" id="powerAnalysis">
+<strong>Power Analysis:</strong><br/>
+                        P = 84.6 W (Real)<br/>
+                        Q = 53.1 VAR (Reactive)<br/>
+                        S = 100 VA (Apparent)
+                    </div>
+</div>
+<div class="visualization-panel">
+<div class="plot-container" id="electricalPlot"></div>
+</div>
+</div>
+</div></div><div class="lab-card"><div class="tab-content" id="signals">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>📡 Signal Processing</h3>
+<div class="parameter-control">
+<label>Signal Type:</label>
+<select id="signalType">
+<option value="sinusoid">Sinusoidal Signal</option>
+<option value="chirp">Chirp Signal</option>
+<option value="pulse">Pulse Signal</option>
+<option value="noise">Noisy Signal</option>
+</select>
+</div>
+<div class="parameter-control">
+<label>Filter Type:</label>
+<select id="filterType">
+<option value="none">No Filter</option>
+<option value="lowpass">Low-pass Filter</option>
+<option value="highpass">High-pass Filter</option>
+<option value="bandpass">Band-pass Filter</option>
+</select>
+</div>
+<button onclick="processSignal()">🎵 Process Signal</button>
+<button onclick="showSpectrum()">📊 Show Spectrum</button>
+</div>
+<div class="visualization-panel">
+<div class="plot-container" id="signalPlot"></div>
+</div>
+</div>
+</div></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="2" data-step-summary="Khám phá thêm các mô phỏng mở rộng, trường hợp đặc biệt và ứng dụng.">
+<div class="lab-card"><div class="tab-content" id="control">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>🎮 Control Systems</h3>
+<div class="parameter-control">
+<label>System Type:</label>
+<select id="systemType">
+<option value="first_order">First-order System</option>
+<option value="second_order">Second-order System</option>
+<option value="pid_control">PID Controlled System</option>
+</select>
+</div>
+<button onclick="plotRootLocus()">📍 Root Locus</button>
+<button onclick="plotBode()">📊 Bode Plot</button>
+<button onclick="analyzeStability()">⚖️ Stability Analysis</button>
+</div>
+<div class="visualization-panel">
+<div class="plot-container" id="controlPlot"></div>
+</div>
+</div>
+</div></div><div class="lab-card"><div class="tab-content" id="fluids">
+<div class="content-grid">
+<div class="controls-panel">
+<h3>🌊 Fluid Dynamics</h3>
+<div class="parameter-control">
+<label>Flow Type:</label>
+<select id="flowType">
+<option value="uniform">Uniform Flow</option>
+<option value="source">Source Flow</option>
+<option value="vortex">Vortex Flow</option>
+<option value="cylinder">Flow around Cylinder</option>
+</select>
+</div>
+<button onclick="plotStreamlines()">🌊 Plot Streamlines</button>
+<button onclick="plotVelocityField()">➡️ Velocity Field</button>
+</div>
+<div class="visualization-panel">
+<div class="plot-container" id="fluidPlot"></div>
+</div>
+</div>
+</div></div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 2 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 2 · Thực hành</span>
+        <h1 class="info-title">Định lý Thặng dư & Ứng dụng</h1>
+        <p class="info-lead">Ứng dụng định lý Thặng dư tính tích phân suy rộng thực và chuỗi vô hạn.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Đi đường vòng qua mặt phẳng phức để giải những tích phân thực bất khả thi</h2>
+<p>Nhiều tích phân thực từ $-\infty$ đến $+\infty$ không có nguyên hàm sơ cấp. Bằng cách khép kín trục thực bằng nửa vòng tròn lớn ở nửa mặt phẳng phức trên, Định lý Thặng dư cho ngay đáp số chỉ sau 3 dòng đại số!</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: $\int_{-\infty}^{\infty} \frac{dx}{x^2 + 1}$ bằng thặng dư</h2>
+<p>1. Điểm cực ở nửa mặt phẳng trên ($	ext{Im}(z) &gt; 0$) duy nhất là $z = i$.<br/>2. $\text{Res}\left(\frac{1}{z^2+1}, i\right) = \frac{1}{2i} \implies I = 2\pi i \cdot \frac{1}{2i} = \pi$.</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="power_series_laurent.html">Chuỗi Laurent</a> → <strong>Trọng tâm: Ứng dụng Định lý Thặng dư tính Tích phân Thực</strong> → Mở rộng: <a href="riemann_surfaces.html">Mặt Riemann</a>
+</div><div class="info-sec"><div class="math-explanation">
+<h2>🎯 Engineering Applications Overview</h2>
+<p><strong>Complex Analysis in Engineering:</strong> Complex numbers and functions provide powerful tools for solving real-world engineering problems across multiple disciplines.</p>
+<div class="formula-box">
+<strong>Key Engineering Applications:</strong><br/>
+                • <strong>AC Circuit Analysis:</strong> Impedance Z = R + jωL + 1/(jωC)<br/>
+                • <strong>Signal Processing:</strong> Fourier Transform F(ω) = ∫f(t)e^(-jωt)dt<br/>
+                • <strong>Control Systems:</strong> Transfer Function H(s) in s-domain<br/>
+                • <strong>Fluid Dynamics:</strong> Complex potential Φ(z) = φ + iψ
+            </div>
+</div></div><div class="info-sec"><div class="application-grid">
+<div class="application-card">
+<div class="icon">⚡</div>
+<h3>Electrical Engineering</h3>
+<p><strong>AC Circuit Analysis:</strong> Complex impedance simplifies AC circuit calculations using phasors and complex exponentials.</p>
+<ul>
+<li>Impedance calculations</li>
+<li>Power analysis</li>
+<li>Frequency response</li>
+<li>Filter design</li>
+</ul>
+</div>
+<div class="application-card">
+<div class="icon">📡</div>
+<h3>Signal Processing</h3>
+<p><strong>Fourier Analysis:</strong> Complex exponentials form the foundation of modern signal processing and communication systems.</p>
+<ul>
+<li>Digital filters</li>
+<li>Spectral analysis</li>
+<li>Communication systems</li>
+<li>Image processing</li>
+</ul>
+</div>
+<div class="application-card">
+<div class="icon">🎮</div>
+<h3>Control Systems</h3>
+<p><strong>Transfer Functions:</strong> Complex analysis enables stability analysis and controller design in feedback systems.</p>
+<ul>
+<li>Root locus method</li>
+<li>Frequency domain design</li>
+<li>Stability margins</li>
+<li>Robust control</li>
+</ul>
+</div>
+<div class="application-card">
+<div class="icon">🌊</div>
+<h3>Fluid Dynamics</h3>
+<p><strong>Complex Potential:</strong> Conformal mapping and complex functions solve 2D fluid flow problems elegantly.</p>
+<ul>
+<li>Potential flow theory</li>
+<li>Airfoil design</li>
+<li>Flow visualization</li>
+<li>Hydraulic engineering</li>
+</ul>
+</div>
+<div class="application-card">
+<div class="icon">🔬</div>
+<h3>Quantum Mechanics</h3>
+<p><strong>Wave Functions:</strong> Complex analysis is fundamental to quantum mechanics and modern physics applications.</p>
+<ul>
+<li>Schrödinger equation</li>
+<li>Probability amplitudes</li>
+<li>Quantum states</li>
+<li>Interference phenomena</li>
+</ul>
+</div>
+<div class="application-card">
+<div class="icon">🏗️</div>
+<h3>Structural Engineering</h3>
+<p><strong>Complex Stress Analysis:</strong> 2D elasticity problems solved using complex variable methods.</p>
+<ul>
+<li>Stress concentration</li>
+<li>Crack propagation</li>
+<li>Elastic solutions</li>
+<li>Fracture mechanics</li>
+</ul>
+</div>
+</div></div><div class="info-sec"><div class="math-explanation">
+<h2>🛠️ Engineering Problem Solving with Complex Analysis</h2>
+<div class="grid-container">
+<div class="feature-box">
+<h4>⚡ Phasor Analysis</h4>
+<p>Convert sinusoidal functions to complex exponentials for easier manipulation</p>
+</div>
+<div class="feature-box">
+<h4>🔄 Transform Methods</h4>
+<p>Laplace and Fourier transforms convert differential equations to algebra</p>
+</div>
+<div class="feature-box">
+<h4>📐 Conformal Mapping</h4>
+<p>Transform complex geometries to simple shapes for analytical solutions</p>
+</div>
+<div class="feature-box">
+<h4>🎯 Residue Calculus</h4>
+<p>Evaluate complex integrals arising in inverse transforms and Green's functions</p>
+</div>
+</div>
+<div class="formula-box">
+<strong>Common Engineering Transforms:</strong><br/>
+                • <strong>Laplace:</strong> $\mathcal{L}\{f(t)\} = \int_0^{\infty} f(t)e^{-st}dt$<br/>
+                • <strong>Fourier:</strong> $\mathcal{F}\{f(t)\} = \int_{-\infty}^{\infty} f(t)e^{-j\omega t}dt$<br/>
+                • <strong>Z-Transform:</strong> $\mathcal{Z}\{f[n]\} = \sum_{n=0}^{\infty} f[n]z^{-n}$<br/>
+                • <strong>Transfer Function:</strong> $H(s) = \frac{Y(s)}{X(s)}$ (Laplace domain)
+            </div>
+</div></div><div class="info-sec"><div class="math-explanation">
+<h2>💡 Key Benefits of Complex Analysis in Engineering</h2>
+<ul>
+<li><strong>Simplification:</strong> Convert differential equations to algebraic equations</li>
+<li><strong>Visualization:</strong> Geometric interpretation of mathematical operations</li>
+<li><strong>Unification:</strong> Single framework for many different engineering problems</li>
+<li><strong>Efficiency:</strong> Powerful mathematical tools for complex calculations</li>
+<li><strong>Insight:</strong> Physical understanding through mathematical structure</li>
+<li><strong>Design:</strong> Systematic approaches to engineering design problems</li>
+</ul>
+</div></div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=GFHR2ThSSSY" target="_blank" rel="noopener noreferrer">↗ Complex analysis: Residue calculus</a></li><li><a href="https://www.youtube.com/watch?v=spUNpyF58BY" target="_blank" rel="noopener noreferrer">↗ But what is the Fourier Transform?  A visual introduction.</a></li><li><a href="https://www.youtube.com/watch?v=48aerHs9wL0" target="_blank" rel="noopener noreferrer">↗ Conformal Mapping Explained | Möbius Transformation | Complex Analysis #25</a></li></ul></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 2 · Phân tích chi tiết</span>
+        <h1 class="info-title">Mở rộng — Định lý Thặng dư & Ứng dụng</h1>
+        <p class="info-lead">Kiểm chứng trực tiếp các trường hợp nâng cao và liên hệ với lý thuyết nền tảng.</p>
+<div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=GFHR2ThSSSY" target="_blank" rel="noopener noreferrer">↗ Complex analysis: Residue calculus</a></li><li><a href="https://www.youtube.com/watch?v=spUNpyF58BY" target="_blank" rel="noopener noreferrer">↗ But what is the Fourier Transform?  A visual introduction.</a></li><li><a href="https://www.youtube.com/watch?v=48aerHs9wL0" target="_blank" rel="noopener noreferrer">↗ Conformal Mapping Explained | Möbius Transformation | Complex Analysis #25</a></li></ul></div>
+      </div>
+    </aside>
+  </main>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+
+        // Initialize MathJax
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            }
+        };
+
+        let currentTab = 'electrical';
+        
+        // Tab switching
+        function showTab(tabName) {
+            try {
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Remove active class from all tabs
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Show the selected tab content
+                const targetContent = document.getElementById(tabName);
+                if (targetContent) {
+                    targetContent.classList.add('active');
+                }
+                
+                // Add active class to the corresponding tab button by matching onclick attribute
+                document.querySelectorAll('.tab').forEach(tab => {
+                    const onclick = tab.getAttribute('onclick');
+                    if (onclick && onclick.includes(`'${tabName}'`)) {
+                        tab.classList.add('active');
+                    }
+                });
+                
+                currentTab = tabName;
+                
+                // Call appropriate function for the new tab
+                if (tabName === 'electrical') {
+                    calculateImpedance();
+                } else if (tabName === 'signals') {
+                    processSignal();
+                } else if (tabName === 'control') {
+                    plotRootLocus();
+                } else if (tabName === 'fluids') {
+                    plotStreamlines();
+                }
+            } catch (error) {
+                console.error('Error switching tabs:', error);
+            }
+        }
+        
+        function calculateImpedance() {
+            const R = parseFloat(document.getElementById('resistance').value);
+            const L = parseFloat(document.getElementById('inductance').value) / 1000; // Convert mH to H
+            const C = parseFloat(document.getElementById('capacitance').value) / 1000000; // Convert μF to F
+            const f = parseFloat(document.getElementById('frequency').value);
+            const omega = 2 * Math.PI * f;
+            
+            // Calculate impedances
+            const XL = omega * L; // Inductive reactance
+            const XC = 1 / (omega * C); // Capacitive reactance
+            
+            // Complex impedance for series RLC
+            const Z_real = R;
+            const Z_imag = XL - XC;
+            const Z_magnitude = Math.sqrt(Z_real * Z_real + Z_imag * Z_imag);
+            const Z_phase = Math.atan2(Z_imag, Z_real) * 180 / Math.PI;
+            
+            // Update displays
+            document.getElementById('impedanceResult').innerHTML = `
+                <strong>Complex Impedance:</strong><br>
+                Z = ${Z_real.toFixed(1)} + ${Z_imag.toFixed(1)}j Ω<br>
+                |Z| = ${Z_magnitude.toFixed(1)} Ω<br>
+                ∠Z = ${Z_phase.toFixed(1)}°
+            `;
+            
+            // Power analysis (assuming 1V RMS)
+            const V_rms = 1;
+            const I_rms = V_rms / Z_magnitude;
+            const P = I_rms * I_rms * R; // Real power
+            const Q = I_rms * I_rms * Z_imag; // Reactive power
+            const S = V_rms * I_rms; // Apparent power
+            
+            document.getElementById('powerAnalysis').innerHTML = `
+                <strong>Power Analysis (1V RMS):</strong><br>
+                P = ${P.toFixed(3)} W (Real)<br>
+                Q = ${Q.toFixed(3)} VAR (Reactive)<br>
+                S = ${S.toFixed(3)} VA (Apparent)
+            `;
+            
+            plotImpedanceDiagram(Z_real, Z_imag);
+        }
+        
+        function plotImpedanceDiagram(real, imag) {
+            const trace = {
+                x: [0, real],
+                y: [0, imag],
+                mode: 'lines+markers',
+                type: 'scatter',
+                name: 'Impedance Vector',
+                line: {color: '#4fc3f7', width: 3},
+                marker: {size: 10, color: '#4fc3f7'}
+            };
+            
+            // Add component indicators
+            const traces = [trace];
+            
+            // Resistance component (horizontal)
+            traces.push({
+                x: [0, real],
+                y: [0, 0],
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Resistance',
+                line: {color: '#81c784', width: 2}
+            });
+            
+            // Reactance component (vertical)
+            traces.push({
+                x: [real, real],
+                y: [0, imag],
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Reactance',
+                line: {color: '#ff8a65', width: 2}
+            });
+            
+            const layout = {
+                title: 'Complex Impedance Diagram',
+                xaxis: {title: 'Resistance (Ω)', gridcolor: 'rgba(255,255,255,0.2)'},
+                yaxis: {title: 'Reactance (Ω)', gridcolor: 'rgba(255,255,255,0.2)'},
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {color: 'white'},
+                aspectratio: {x: 1, y: 1}
+            };
+            
+            Plotly.newPlot('electricalPlot', traces, layout, {responsive: true});
+        }
+        
+        function plotFrequencyResponse() {
+            const R = parseFloat(document.getElementById('resistance').value);
+            const L = parseFloat(document.getElementById('inductance').value) / 1000;
+            const C = parseFloat(document.getElementById('capacitance').value) / 1000000;
+            
+            const frequencies = [];
+            const magnitudes = [];
+            const phases = [];
+            
+            for (let f = 10; f <= 10000; f *= 1.1) {
+                const omega = 2 * Math.PI * f;
+                const XL = omega * L;
+                const XC = 1 / (omega * C);
+                
+                const Z_real = R;
+                const Z_imag = XL - XC;
+                const Z_magnitude = Math.sqrt(Z_real * Z_real + Z_imag * Z_imag);
+                const Z_phase = Math.atan2(Z_imag, Z_real) * 180 / Math.PI;
+                
+                frequencies.push(f);
+                magnitudes.push(20 * Math.log10(Z_magnitude)); // dB
+                phases.push(Z_phase);
+            }
+            
+            const traces = [
+                {
+                    x: frequencies,
+                    y: magnitudes,
+                    mode: 'lines',
+                    type: 'scatter',
+                    name: 'Magnitude (dB)',
+                    line: {color: '#4fc3f7', width: 2}
+                }
+            ];
+            
+            const layout = {
+                title: 'Frequency Response',
+                xaxis: {title: 'Frequency (Hz)', type: 'log', gridcolor: 'rgba(255,255,255,0.2)'},
+                yaxis: {title: 'Magnitude (dB)', gridcolor: 'rgba(255,255,255,0.2)'},
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {color: 'white'}
+            };
+            
+            Plotly.newPlot('electricalPlot', traces, layout, {responsive: true});
+        }
+        
+        function processSignal() {
+            alert('Signal Processing: Would show time domain signal and its frequency spectrum');
+        }
+        
+        function showSpectrum() {
+            alert('Spectrum Analysis: Would display FFT of the signal');
+        }
+        
+        function plotRootLocus() {
+            alert('Root Locus: Would show pole movements as gain varies');
+        }
+        
+        function plotBode() {
+            alert('Bode Plot: Would show magnitude and phase vs frequency');
+        }
+        
+        function analyzeStability() {
+            alert('Stability Analysis: Would check pole locations and margins');
+        }
+        
+        function plotStreamlines() {
+            alert('Streamlines: Would show fluid flow patterns using complex potential');
+        }
+        
+        function plotVelocityField() {
+            alert('Velocity Field: Would show velocity vectors from complex velocity');
+        }
+        
+        // Event listeners
+        document.getElementById('resistance').addEventListener('input', function() {
+            document.getElementById('resistanceValue').textContent = this.value;
+            calculateImpedance();
+        });
+        
+        document.getElementById('inductance').addEventListener('input', function() {
+            document.getElementById('inductanceValue').textContent = this.value;
+            calculateImpedance();
+        });
+        
+        document.getElementById('capacitance').addEventListener('input', function() {
+            document.getElementById('capacitanceValue').textContent = this.value;
+            calculateImpedance();
+        });
+        
+        document.getElementById('frequency').addEventListener('input', function() {
+            document.getElementById('frequencyValue').textContent = this.value;
+            calculateImpedance();
+        });
+        
+        // Initialize after ensuring Plotly is loaded
+        function initializeVisualizations() {
+            if (typeof Plotly !== 'undefined') {
+                // Initialize the first tab properly
+                showTab('electrical');
+            } else {
+                setTimeout(initializeVisualizations, 100);
+            }
+        }
+        
+        // Wait for DOM and scripts to load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeVisualizations);
+        } else {
+            initializeVisualizations();
+        }
+    
+</script>
+  <script src="lab-shell.js"></script>
+</body>
+</html>

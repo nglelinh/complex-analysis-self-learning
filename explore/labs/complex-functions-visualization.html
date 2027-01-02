@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tô màu miền (Domain Coloring) · Khám phá Giải tích Phức</title>
+  <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body class="explore-lab-2pane" data-theme-key="complex-explore-theme">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand"><span class="brand-dot"></span><span>Tô màu miền (Domain Coloring)</span></span>
+      <nav class="breadcrumb" aria-label="Vị trí"><span>/</span><span class="crumb-current">Interactive Lab</span></nav>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
+
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Phòng thí nghiệm tương tác</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/1</span>
+        <span id="lab-step-summary">Thay đổi tham số và quan sát kết quả trực quan cho Tô màu miền (Domain Coloring).</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Thay đổi tham số và quan sát kết quả trực quan cho Tô màu miền (Domain Coloring).">
+<div class="lab-card"><div class="visualization-grid">
+<div class="controls-panel">
+<h3>🎮 Function Controls</h3>
+<div class="function-selector">
+<label>Select Complex Function:</label>
+<select id="functionSelect">
+<option value="polynomial">Polynomial: z^n</option>
+<option value="exp">Exponential: e^z</option>
+<option value="sin">Sine: sin(z)</option>
+<option value="cos">Cosine: cos(z)</option>
+<option value="log">Logarithm: log(z)</option>
+<option value="sqrt">Square Root: √z</option>
+<option value="reciprocal">Reciprocal: 1/z</option>
+<option value="mobius">Möbius: (az+b)/(cz+d)</option>
+<option value="custom">Custom Function</option>
+</select>
+</div>
+<div id="polynomialControls">
+<div class="parameter-control">
+<label>Power (n): <span id="powerValue">2</span></label>
+<input id="power" max="8" min="1" step="1" type="range" value="2"/>
+</div>
+</div>
+<div id="mobiusControls" style="display: none;">
+<div class="parameter-control">
+<label>Parameter a: <span id="aValue">1</span></label>
+<input id="paramA" max="3" min="-3" step="0.1" type="range" value="1"/>
+</div>
+<div class="parameter-control">
+<label>Parameter b: <span id="bValue">0</span></label>
+<input id="paramB" max="3" min="-3" step="0.1" type="range" value="0"/>
+</div>
+<div class="parameter-control">
+<label>Parameter c: <span id="cValue">0</span></label>
+<input id="paramC" max="3" min="-3" step="0.1" type="range" value="0"/>
+</div>
+<div class="parameter-control">
+<label>Parameter d: <span id="dValue">1</span></label>
+<input id="paramD" max="3" min="-3" step="0.1" type="range" value="1"/>
+</div>
+</div>
+<div class="parameter-control">
+<label>Domain Range: <span id="rangeValue">3</span></label>
+<input id="domainRange" max="5" min="1" step="0.1" type="range" value="3"/>
+</div>
+<div class="parameter-control">
+<label>Resolution: <span id="resolutionValue">100</span></label>
+<input id="resolution" max="200" min="50" step="10" type="range" value="100"/>
+</div>
+<div class="value-display" id="functionInfo">
+<div><strong>Current Function:</strong> f(z) = z²</div>
+<div id="functionProperties"></div>
+</div>
+<div class="info-grid">
+<div class="info-box">
+<div><strong>Zeros</strong></div>
+<div id="zeros">z = 0</div>
+</div>
+<div class="info-box">
+<div><strong>Poles</strong></div>
+<div id="poles">None</div>
+</div>
+<div class="info-box">
+<div><strong>Branch Cuts</strong></div>
+<div id="branchCuts">None</div>
+</div>
+<div class="info-box">
+<div><strong>Periodicity</strong></div>
+<div id="periodicity">None</div>
+</div>
+</div>
+</div>
+<div class="visualization-container">
+<div class="plot-container">
+<h3>🎨 Domain Coloring (Input z-plane)</h3>
+<div id="domainPlot"></div>
+</div>
+<div class="plot-container">
+<h3>🌈 Function Output (w = f(z) plane)</h3>
+<div id="rangePlot"></div>
+</div>
+</div>
+</div></div><div class="lab-card"><div class="math-explanation">
+<h2>🔍 Understanding Complex Function Behavior</h2>
+<div class="tabs">
+<button class="tab active" onclick="showInfo('zeros')">Zeros &amp; Poles</button>
+<button class="tab" onclick="showInfo('branches')">Branch Cuts</button>
+<button class="tab" onclick="showInfo('conformality')">Conformal Mapping</button>
+</div>
+<div class="info-content" id="zerosInfo">
+<h3>🎯 Zeros and Poles</h3>
+<ul>
+<li><strong>Zeros:</strong> Points where f(z) = 0 (appear as black points in domain coloring)</li>
+<li><strong>Poles:</strong> Points where f(z) → ∞ (appear as white points with radial color patterns)</li>
+<li><strong>Order:</strong> Multiplicity determines how many times colors wrap around the point</li>
+<li><strong>Visual Clue:</strong> Count color cycles around a point to determine order!</li>
+</ul>
+</div>
+<div class="info-content" id="branchesInfo" style="display: none;">
+<h3>🌿 Branch Cuts and Multi-valued Functions</h3>
+<ul>
+<li><strong>Branch Cuts:</strong> Lines where multi-valued functions are discontinuous</li>
+<li><strong>Example:</strong> √z has branch cut along negative real axis</li>
+<li><strong>Riemann Surfaces:</strong> Mathematical way to make multi-valued functions single-valued</li>
+<li><strong>Visualization:</strong> Sharp color discontinuities reveal branch cuts</li>
+</ul>
+</div>
+<div class="info-content" id="conformalityInfo" style="display: none;">
+<h3>📐 Conformal Mapping Properties</h3>
+<ul>
+<li><strong>Angle Preservation:</strong> Analytic functions preserve angles locally</li>
+<li><strong>Grid Distortion:</strong> Watch how rectangular grids transform</li>
+<li><strong>Applications:</strong> Fluid flow, electrostatics, aerodynamics</li>
+<li><strong>Critical Points:</strong> Conformality breaks down at zeros and poles</li>
+</ul>
+</div>
+</div></div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 1 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 1 · Thực hành & Lý thuyết</span>
+        <h1 class="info-title">Tô màu miền (Domain Coloring)</h1>
+        <p class="info-lead">Biểu diễn hàm $w = f(z)$ bốn chiều bằng bản đồ màu pha và đường đồng mức mô-đun.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Làm sao vẽ đồ thị 4 chiều của một hàm $f: \mathbb{C} \to \mathbb{C}$ lên màn hình 2D?</h2>
+<p>Đầu vào $z = x + iy$ đã chiếm 2 chiều, đầu ra $w = u + iv$ cần thêm 2 chiều nữa! Kỹ thuật <strong>Domain Coloring</strong> mã hóa góc pha $\arg(f(z))$ bằng vòng màu sắc (Hue) và độ lớn $|f(z)|$ bằng độ sáng — biến nghiệm thành điểm tối và cực thành điểm sáng rực.</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Đọc bậc nghiệm từ vòng màu quanh $z = 0$ của $f(z) = z^2$</h2>
+<p>1. Khi $z$ quay 1 vòng ($0 \to 2\pi$) quanh gốc, $z^2 = r^2 e^{i2\theta}$ quay <strong>2 vòng</strong> màu đầy đủ.<br/>2. Số vòng màu quanh điểm tối cho biết ngay bội số của nghiệm!</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="complex_numbers_fundamentals.html">Số phức cơ bản</a> → <strong>Trọng tâm: Trực quan hàm phức bằng Domain Coloring</strong> → Mở rộng: <a href="analytic_functions.html">Hàm giải tích &amp; Cauchy–Riemann</a>
+</div><div class="info-sec"><div class="math-explanation">
+<h2>🎨 Domain Coloring Method</h2>
+<p><strong>Visualizing Complex Functions:</strong> Since complex functions map \( z = x + iy \) to \( w = u + iv \), we need a 4D visualization! Domain coloring solves this by:</p>
+<div class="formula-box">
+<strong>Hue:</strong> represents argument \( \arg(f(z)) \)<br/>
+<strong>Brightness:</strong> represents magnitude \( |f(z)| \)<br/>
+<strong>Result:</strong> Beautiful mathematical art that reveals function behavior!
+            </div>
+</div></div><div class="info-sec"><div class="math-explanation">
+<h2>🚀 Applications in Science &amp; Engineering</h2>
+<div class="info-grid">
+<div class="info-box">
+<h4>⚡ Electrical Engineering</h4>
+<p>Complex impedance analysis, filter design, signal processing</p>
+</div>
+<div class="info-box">
+<h4>🌊 Fluid Dynamics</h4>
+<p>Conformal mapping for airfoil design, flow around obstacles</p>
+</div>
+<div class="info-box">
+<h4>🔬 Quantum Mechanics</h4>
+<p>Wave functions, probability amplitudes, scattering theory</p>
+</div>
+<div class="info-box">
+<h4>📡 Signal Processing</h4>
+<p>Fourier transforms, digital filters, communication systems</p>
+</div>
+</div>
+</div></div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=NtoIXhUgqSk" target="_blank" rel="noopener noreferrer">↗ The 5 ways to visualize complex functions | Essence of complex analysis #3</a></li><li><a href="https://www.youtube.com/watch?v=MpxA1YIoEyA" target="_blank" rel="noopener noreferrer">↗ Domain coloring: Visualizing Complex Functions</a></li><li><a href="https://www.youtube.com/watch?v=qXWRL6NHlWc" target="_blank" rel="noopener noreferrer">↗ Complex analysis: Introduction</a></li></ul></div>
+      </div>
+    </aside>
+  </main>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+
+        // Initialize MathJax
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            }
+        };
+
+        let currentFunction = 'polynomial';
+        let functionParams = {
+            power: 2,
+            paramA: 1, paramB: 0, paramC: 0, paramD: 1
+        };
+        
+        // Tab switching for info sections
+        function showInfo(section) {
+            document.querySelectorAll('.info-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(section + 'Info').style.display = 'block';
+            event.target.classList.add('active');
+        }
+        
+        // Function selection
+        function updateFunction() {
+            currentFunction = document.getElementById('functionSelect').value;
+            
+            // Show/hide relevant controls
+            document.getElementById('polynomialControls').style.display = 
+                currentFunction === 'polynomial' ? 'block' : 'none';
+            document.getElementById('mobiusControls').style.display = 
+                currentFunction === 'mobius' ? 'block' : 'none';
+            
+            updateFunctionInfo();
+            plotComplexFunction();
+        }
+        
+        function updateFunctionInfo() {
+            const info = getFunctionInfo(currentFunction);
+            document.getElementById('functionInfo').innerHTML = `
+                <div><strong>Current Function:</strong> ${info.formula}</div>
+            `;
+            
+            document.getElementById('zeros').textContent = info.zeros;
+            document.getElementById('poles').textContent = info.poles;
+            document.getElementById('branchCuts').textContent = info.branchCuts;
+            document.getElementById('periodicity').textContent = info.periodicity;
+        }
+        
+        function getFunctionInfo(funcType) {
+            const infos = {
+                polynomial: {
+                    formula: `f(z) = z^${functionParams.power}`,
+                    zeros: 'z = 0',
+                    poles: 'None',
+                    branchCuts: 'None',
+                    periodicity: 'None'
+                },
+                exp: {
+                    formula: 'f(z) = e^z',
+                    zeros: 'None',
+                    poles: 'None', 
+                    branchCuts: 'None',
+                    periodicity: '2πi'
+                },
+                sin: {
+                    formula: 'f(z) = sin(z)',
+                    zeros: 'z = nπ',
+                    poles: 'None',
+                    branchCuts: 'None',
+                    periodicity: '2π'
+                },
+                cos: {
+                    formula: 'f(z) = cos(z)',
+                    zeros: 'z = π/2 + nπ',
+                    poles: 'None',
+                    branchCuts: 'None', 
+                    periodicity: '2π'
+                },
+                log: {
+                    formula: 'f(z) = log(z)',
+                    zeros: 'z = 1',
+                    poles: 'z = 0',
+                    branchCuts: 'Negative real axis',
+                    periodicity: 'None'
+                },
+                sqrt: {
+                    formula: 'f(z) = √z',
+                    zeros: 'z = 0',
+                    poles: 'None',
+                    branchCuts: 'Negative real axis',
+                    periodicity: 'None'
+                },
+                reciprocal: {
+                    formula: 'f(z) = 1/z',
+                    zeros: 'None',
+                    poles: 'z = 0',
+                    branchCuts: 'None',
+                    periodicity: 'None'
+                },
+                mobius: {
+                    formula: `f(z) = (${functionParams.paramA}z + ${functionParams.paramB})/(${functionParams.paramC}z + ${functionParams.paramD})`,
+                    zeros: `z = -${functionParams.paramB}/${functionParams.paramA}`,
+                    poles: `z = -${functionParams.paramD}/${functionParams.paramC}`,
+                    branchCuts: 'None',
+                    periodicity: 'None'
+                }
+            };
+            
+            return infos[funcType] || infos.polynomial;
+        }
+        
+        function evaluateComplexFunction(real, imag, funcType, params) {
+            const z = {real: real, imag: imag};
+            
+            switch(funcType) {
+                case 'polynomial':
+                    return complexPower(z, params.power);
+                case 'exp':
+                    return complexExp(z);
+                case 'sin':
+                    return complexSin(z);
+                case 'cos':
+                    return complexCos(z);
+                case 'log':
+                    return complexLog(z);
+                case 'sqrt':
+                    return complexSqrt(z);
+                case 'reciprocal':
+                    return complexReciprocal(z);
+                case 'mobius':
+                    return complexMobius(z, params);
+                default:
+                    return z;
+            }
+        }
+        
+        // Complex arithmetic functions
+        function complexMult(z1, z2) {
+            return {
+                real: z1.real * z2.real - z1.imag * z2.imag,
+                imag: z1.real * z2.imag + z1.imag * z2.real
+            };
+        }
+        
+        function complexAdd(z1, z2) {
+            return {
+                real: z1.real + z2.real,
+                imag: z1.imag + z2.imag
+            };
+        }
+        
+        function complexDiv(z1, z2) {
+            const denom = z2.real * z2.real + z2.imag * z2.imag;
+            return {
+                real: (z1.real * z2.real + z1.imag * z2.imag) / denom,
+                imag: (z1.imag * z2.real - z1.real * z2.imag) / denom
+            };
+        }
+        
+        function complexPower(z, n) {
+            const r = Math.sqrt(z.real * z.real + z.imag * z.imag);
+            const theta = Math.atan2(z.imag, z.real);
+            const rPow = Math.pow(r, n);
+            const thetaPow = theta * n;
+            
+            return {
+                real: rPow * Math.cos(thetaPow),
+                imag: rPow * Math.sin(thetaPow)
+            };
+        }
+        
+        function complexExp(z) {
+            const r = Math.exp(z.real);
+            return {
+                real: r * Math.cos(z.imag),
+                imag: r * Math.sin(z.imag)
+            };
+        }
+        
+        function complexSin(z) {
+            const expIz = complexExp({real: -z.imag, imag: z.real});
+            const expMinusIz = complexExp({real: z.imag, imag: -z.real});
+            const diff = {
+                real: expIz.real - expMinusIz.real,
+                imag: expIz.imag - expMinusIz.imag
+            };
+            return {
+                real: -diff.imag / 2,
+                imag: diff.real / 2
+            };
+        }
+        
+        function complexCos(z) {
+            const expIz = complexExp({real: -z.imag, imag: z.real});
+            const expMinusIz = complexExp({real: z.imag, imag: -z.real});
+            return {
+                real: (expIz.real + expMinusIz.real) / 2,
+                imag: (expIz.imag + expMinusIz.imag) / 2
+            };
+        }
+        
+        function complexLog(z) {
+            const r = Math.sqrt(z.real * z.real + z.imag * z.imag);
+            const theta = Math.atan2(z.imag, z.real);
+            return {
+                real: Math.log(r),
+                imag: theta
+            };
+        }
+        
+        function complexSqrt(z) {
+            const r = Math.sqrt(z.real * z.real + z.imag * z.imag);
+            const theta = Math.atan2(z.imag, z.real);
+            const sqrtR = Math.sqrt(r);
+            const halfTheta = theta / 2;
+            
+            return {
+                real: sqrtR * Math.cos(halfTheta),
+                imag: sqrtR * Math.sin(halfTheta)
+            };
+        }
+        
+        function complexReciprocal(z) {
+            const denom = z.real * z.real + z.imag * z.imag;
+            return {
+                real: z.real / denom,
+                imag: -z.imag / denom
+            };
+        }
+        
+        function complexMobius(z, params) {
+            const {paramA, paramB, paramC, paramD} = params;
+            const numerator = complexAdd(
+                complexMult({real: paramA, imag: 0}, z),
+                {real: paramB, imag: 0}
+            );
+            const denominator = complexAdd(
+                complexMult({real: paramC, imag: 0}, z),
+                {real: paramD, imag: 0}
+            );
+            
+            return complexDiv(numerator, denominator);
+        }
+        
+        function plotComplexFunction() {
+            const range = parseFloat(document.getElementById('domainRange').value);
+            const resolution = parseInt(document.getElementById('resolution').value);
+            const step = (2 * range) / resolution;
+            
+            // Generate domain grid
+            const domainZ = [];
+            const domainX = [];
+            const domainY = [];
+            
+            // Generate range data
+            const rangeW = [];
+            const rangeU = [];
+            const rangeV = [];
+            
+            for (let i = 0; i < resolution; i++) {
+                const domainRow = [];
+                const rangeRow = [];
+                const xRow = [];
+                const yRow = [];
+                const uRow = [];
+                const vRow = [];
+                
+                for (let j = 0; j < resolution; j++) {
+                    const x = -range + i * step;
+                    const y = -range + j * step;
+                    
+                    xRow.push(x);
+                    yRow.push(y);
+                    
+                    const result = evaluateComplexFunction(x, y, currentFunction, functionParams);
+                    
+                    // Domain coloring
+                    const magnitude = Math.sqrt(result.real * result.real + result.imag * result.imag);
+                    const argument = Math.atan2(result.imag, result.real);
+                    
+                    // Convert to HSV, then RGB for domain coloring
+                    const hue = (argument + Math.PI) / (2 * Math.PI); // Normalize to [0,1]
+                    const saturation = 1;
+                    const value = magnitude / (1 + magnitude); // Compress magnitude
+                    
+                    domainRow.push(value);
+                    
+                    uRow.push(result.real);
+                    vRow.push(result.imag);
+                    rangeRow.push(Math.sqrt(result.real * result.real + result.imag * result.imag));
+                }
+                
+                domainZ.push(domainRow);
+                domainX.push(xRow);
+                domainY.push(yRow);
+                
+                rangeW.push(rangeRow);
+                rangeU.push(uRow);
+                rangeV.push(vRow);
+            }
+            
+            // Plot domain coloring
+            const domainTrace = {
+                z: domainZ,
+                x: domainX[0],
+                y: domainY.map(row => row[0]),
+                type: 'heatmap',
+                colorscale: 'HSV',
+                showscale: false
+            };
+            
+            const domainLayout = {
+                title: 'Domain (z-plane)',
+                xaxis: {title: 'Real', range: [-range, range]},
+                yaxis: {title: 'Imaginary', range: [-range, range]},
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {color: 'white'},
+                aspectratio: {x: 1, y: 1}
+            };
+            
+            // Plot range visualization
+            const rangeTrace = {
+                z: rangeW,
+                x: rangeU[0],
+                y: rangeV.map(row => row[0]),
+                type: 'heatmap',
+                colorscale: 'Viridis',
+                showscale: true
+            };
+            
+            const rangeLayout = {
+                title: 'Range (w-plane)',
+                xaxis: {title: 'Real(w)'},
+                yaxis: {title: 'Imag(w)'},
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {color: 'white'},
+                aspectratio: {x: 1, y: 1}
+            };
+            
+            Plotly.newPlot('domainPlot', [domainTrace], domainLayout, {responsive: true});
+            Plotly.newPlot('rangePlot', [rangeTrace], rangeLayout, {responsive: true});
+        }
+        
+        // Event listeners
+        document.getElementById('functionSelect').addEventListener('change', updateFunction);
+        
+        document.getElementById('power').addEventListener('input', function() {
+            functionParams.power = parseInt(this.value);
+            document.getElementById('powerValue').textContent = this.value;
+            updateFunction();
+        });
+        
+        document.getElementById('paramA').addEventListener('input', function() {
+            functionParams.paramA = parseFloat(this.value);
+            document.getElementById('aValue').textContent = this.value;
+            updateFunction();
+        });
+        
+        document.getElementById('paramB').addEventListener('input', function() {
+            functionParams.paramB = parseFloat(this.value);
+            document.getElementById('bValue').textContent = this.value;
+            updateFunction();
+        });
+        
+        document.getElementById('paramC').addEventListener('input', function() {
+            functionParams.paramC = parseFloat(this.value);
+            document.getElementById('cValue').textContent = this.value;
+            updateFunction();
+        });
+        
+        document.getElementById('paramD').addEventListener('input', function() {
+            functionParams.paramD = parseFloat(this.value);
+            document.getElementById('dValue').textContent = this.value;
+            updateFunction();
+        });
+        
+        document.getElementById('domainRange').addEventListener('input', function() {
+            document.getElementById('rangeValue').textContent = this.value;
+            plotComplexFunction();
+        });
+        
+        document.getElementById('resolution').addEventListener('input', function() {
+            document.getElementById('resolutionValue').textContent = this.value;
+            plotComplexFunction();
+        });
+        
+        // Initialize after ensuring Plotly is loaded
+        function initializeVisualizations() {
+            if (typeof Plotly !== 'undefined') {
+                updateFunction();
+            } else {
+                setTimeout(initializeVisualizations, 100);
+            }
+        }
+        
+        // Wait for DOM and scripts to load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeVisualizations);
+        } else {
+            initializeVisualizations();
+        }
+    
+</script>
+<script>
+
+(function(){ function boot3d(){ if(window.Wired3D) Wired3D.mountLesson3D({"kind": "surface", "preset": "complexMod", "title": "Bề mặt mô-đun phức |f(z)| = |z² − 1| trong 3D"}); } if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot3d, 220); }); else setTimeout(boot3d, 220); })();
+
+</script>
+  <script src="lab-shell.js"></script>
+</body>
+</html>
