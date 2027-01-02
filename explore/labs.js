@@ -49,21 +49,7 @@
       "url": "./labs/riemann-surfaces.html"
     }
   ]
-},
-
-  {
-    "title": {
-      "vi": "Interactive Math",
-      "en": "Interactive Math"
-    },
-    "items": [
-      {
-        "vi": "Interactive Math — Complex Analysis",
-        "en": "Interactive Math — Complex Analysis",
-        "url": "https://github.com/nglelinh/interactive_math/tree/main/complex-analysis"
-      }
-    ]
-  }
+}
 ];
   const btn = document.getElementById("btn-labs");
   const dialog = document.getElementById("labs-dialog");
