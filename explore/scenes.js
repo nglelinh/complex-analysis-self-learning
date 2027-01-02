@@ -17,7 +17,7 @@ window.EXPLORE_SCENES = {};
     K.block(svg, "complex-plane", 66, 212, 104, 92, { label: "\u2102 Plane", targetId: "cauchy-riemann", go: go });
     K.block(svg, "vector-field", 188, 212, 104, 92, { label: "Conformal", targetId: "cauchy-riemann", go: go });
     K.block(svg, "derivative-tangent", 94, 344, 170, 108, { label: "f'(z)", targetId: "cauchy-riemann", go: go });
-    K.mathPill(svg, 179, 498, 224, "Angle-preserving (f'(z) \u2260 0)", { accent: "#10b981" });
+    K.mathPill(svg, 67, 498, 224, "Angle-preserving (f'(z) \u2260 0)", { accent: "#10b981" });
     const c2 = K.card(svg, 343, 102, 274, 466, {
       accent: "#2563eb",
       badge: L === "en" ? "PILLAR 2 \u00b7 INTEGRALS" : "TR\u1ee4 C\u1ed8T 2 \u00b7 T\u00cdCH PH\u00c2N",
@@ -29,7 +29,7 @@ window.EXPLORE_SCENES = {};
     K.block(svg, "stokes-boundary", 367, 212, 104, 92, { label: "Contour \u222e", targetId: "cauchy-laurent", go: go });
     K.block(svg, "taylor-series", 489, 212, 104, 92, { label: "Laurent", targetId: "cauchy-laurent", go: go });
     K.block(svg, "complex-plane", 395, 344, 170, 108, { label: "Poles", targetId: "cauchy-laurent", go: go });
-    K.mathPill(svg, 480, 498, 224, "Liouville \u2192 FTA", { accent: "#2563eb" });
+    K.mathPill(svg, 368, 498, 224, "Liouville \u2192 FTA", { accent: "#2563eb" });
     const c3 = K.card(svg, 644, 102, 274, 466, {
       accent: "#7c3aed",
       badge: L === "en" ? "PILLAR 3 \u00b7 RESIDUES" : "TR\u1ee4 C\u1ed8T 3 \u00b7 TH\u1eb6NG D\u01af",
@@ -41,7 +41,7 @@ window.EXPLORE_SCENES = {};
     K.block(svg, "integral-riemann", 668, 212, 104, 92, { label: "Real \u222b", targetId: "residues", go: go });
     K.block(svg, "stokes-boundary", 790, 212, 104, 92, { label: "Half-Circle", targetId: "residues", go: go });
     K.block(svg, "complex-plane", 696, 344, 170, 108, { label: "Sum Res", targetId: "residues", go: go });
-    K.mathPill(svg, 781, 498, 224, "Closes half-circle contours", { accent: "#7c3aed" });
+    K.mathPill(svg, 669, 498, 224, "Closes half-circle contours", { accent: "#7c3aed" });
     K.connector(svg, [[316, 330], [343, 330]], { arrow: true, flow: true, color: "#10b981" });
     K.connector(svg, [[617, 330], [644, 330]], { arrow: true, flow: true, color: "#2563eb" });
     const steps = [
@@ -95,7 +95,7 @@ window.EXPLORE_SCENES = {};
       formula: "e^{i\u03c0} + 1 = 0"
     });
     K.block(svg, "complex-plane", 102, 256, 140, 118, { label: "z = re^{i\u03b8}" });
-    K.mathPill(svg, 172, 428, 208, "Scale & rotate", { accent: "#10b981" });
+    K.mathPill(svg, 68, 420, 208, "Scale & rotate", { accent: "#10b981" });
     const s2 = K.card(svg, 356, 134, 248, 360, {
       accent: "#2563eb",
       badge: "STEP 02",
@@ -104,7 +104,7 @@ window.EXPLORE_SCENES = {};
       formula: "\u2202f/\u2202z\u0304 = 0"
     });
     K.block(svg, "derivative-tangent", 410, 256, 140, 118, { label: "C\u2013R Eq" });
-    K.mathPill(svg, 480, 428, 208, "Direction-free f'", { accent: "#2563eb" });
+    K.mathPill(svg, 376, 420, 208, "Direction-free f'", { accent: "#2563eb" });
     const s3 = K.card(svg, 664, 134, 248, 360, {
       accent: "#7c3aed",
       badge: "STEP 03",
@@ -113,10 +113,10 @@ window.EXPLORE_SCENES = {};
       formula: "\u0394u = \u0394v = 0"
     });
     K.block(svg, "vector-field", 718, 256, 140, 118, { label: "Harmonic" });
-    K.mathPill(svg, 788, 428, 208, "Fluid / Fields", { accent: "#7c3aed" });
+    K.mathPill(svg, 684, 420, 208, "Fluid / Fields", { accent: "#7c3aed" });
     K.connector(svg, [[296, 314], [356, 314]], { arrow: true, flow: true, color: "#10b981" });
     K.connector(svg, [[604, 314], [664, 314]], { arrow: true, flow: true, color: "#2563eb" });
-    K.mathPill(svg, 480, 540, 560, "Holomorphic \u21d2 C^\u221e and analytic", { accent: "#10b981" });
+    K.mathPill(svg, 200, 540, 560, "Holomorphic \u21d2 C^\u221e and analytic", { accent: "#10b981" });
     const steps = [
       {
             "ch": "01",
@@ -168,7 +168,7 @@ window.EXPLORE_SCENES = {};
       formula: "\u222e f(z)dz = 0"
     });
     K.block(svg, "stokes-boundary", 102, 256, 140, 118, { label: "Contour" });
-    K.mathPill(svg, 172, 428, 208, "Path independent", { accent: "#10b981" });
+    K.mathPill(svg, 68, 420, 208, "Path independent", { accent: "#10b981" });
     const s2 = K.card(svg, 356, 134, 248, 360, {
       accent: "#2563eb",
       badge: "STEP 02",
@@ -177,7 +177,7 @@ window.EXPLORE_SCENES = {};
       formula: "\u2211 a\u2099 (z-z\u2080)\u207f"
     });
     K.block(svg, "taylor-series", 410, 256, 140, 118, { label: "Laurent" });
-    K.mathPill(svg, 480, 428, 208, "a_{-1} = Res", { accent: "#2563eb" });
+    K.mathPill(svg, 376, 420, 208, "a_{-1} = Res", { accent: "#2563eb" });
     const s3 = K.card(svg, 664, 134, 248, 360, {
       accent: "#7c3aed",
       badge: "STEP 03",
@@ -186,10 +186,10 @@ window.EXPLORE_SCENES = {};
       formula: "Bounded \u21d2 Const"
     });
     K.block(svg, "complex-plane", 718, 256, 140, 118, { label: "Singularities" });
-    K.mathPill(svg, 788, 428, 208, "FTA proof", { accent: "#7c3aed" });
+    K.mathPill(svg, 684, 420, 208, "FTA proof", { accent: "#7c3aed" });
     K.connector(svg, [[296, 314], [356, 314]], { arrow: true, flow: true, color: "#10b981" });
     K.connector(svg, [[604, 314], [664, 314]], { arrow: true, flow: true, color: "#2563eb" });
-    K.mathPill(svg, 480, 540, 560, "Taylor (analytic) vs Laurent (has negative powers)", { accent: "#2563eb" });
+    K.mathPill(svg, 200, 540, 560, "Taylor (analytic) vs Laurent (has negative powers)", { accent: "#2563eb" });
     const steps = [
       {
             "ch": "02",
@@ -241,7 +241,7 @@ window.EXPLORE_SCENES = {};
       formula: "[-R, R] \u222a C_R"
     });
     K.block(svg, "stokes-boundary", 102, 256, 140, 118, { label: "Contour" });
-    K.mathPill(svg, 172, 428, 208, "Arc \u2192 0 as R\u2192\u221e", { accent: "#10b981" });
+    K.mathPill(svg, 68, 420, 208, "Arc \u2192 0 as R\u2192\u221e", { accent: "#10b981" });
     const s2 = K.card(svg, 356, 134, 248, 360, {
       accent: "#2563eb",
       badge: "STEP 02",
@@ -250,7 +250,7 @@ window.EXPLORE_SCENES = {};
       formula: "2\u03c0i \u2211 Res"
     });
     K.block(svg, "complex-plane", 410, 256, 140, 118, { label: "Poles" });
-    K.mathPill(svg, 480, 428, 208, "a_{-1} coeff", { accent: "#2563eb" });
+    K.mathPill(svg, 376, 420, 208, "a_{-1} coeff", { accent: "#2563eb" });
     const s3 = K.card(svg, 664, 134, 248, 360, {
       accent: "#7c3aed",
       badge: "STEP 03",
@@ -259,10 +259,10 @@ window.EXPLORE_SCENES = {};
       formula: "\u222b_{-\u221e}^\u221e f(x)dx"
     });
     K.block(svg, "integral-riemann", 718, 256, 140, 118, { label: "Result" });
-    K.mathPill(svg, 788, 428, 208, "Exact closed form", { accent: "#7c3aed" });
+    K.mathPill(svg, 684, 420, 208, "Exact closed form", { accent: "#7c3aed" });
     K.connector(svg, [[296, 314], [356, 314]], { arrow: true, flow: true, color: "#10b981" });
     K.connector(svg, [[604, 314], [664, 314]], { arrow: true, flow: true, color: "#2563eb" });
-    K.mathPill(svg, 480, 540, 560, "Simple pole: Res = lim (z - z\u2080) f(z)", { accent: "#7c3aed" });
+    K.mathPill(svg, 200, 540, 560, "Simple pole: Res = lim (z - z\u2080) f(z)", { accent: "#7c3aed" });
     const steps = [
       {
             "ch": "03",
